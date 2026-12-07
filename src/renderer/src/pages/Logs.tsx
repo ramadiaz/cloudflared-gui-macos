@@ -4,7 +4,7 @@ import type { FileEntry } from '../../../shared/types'
 import { api } from '../lib/api'
 import { useApp } from '../lib/app'
 import { formatBytes, formatTime } from '../lib/format'
-import { Badge, Button, Card, EmptyState, Field, inputClass, LogView, Notice, PageHeader, Tabs, TunnelSelect } from '../components/ui'
+import { Badge, Button, Card, EmptyState, Field, inputClass, LogView, Notice, PageHeader, Tabs, TunnelSelect, inputBase } from '../components/ui'
 
 const FileLogs = () => {
   const [files, setFiles] = useState<FileEntry[]>([])
@@ -39,14 +39,14 @@ const FileLogs = () => {
   return (
     <div className="space-y-3">
       <div className="flex items-center gap-2">
-        <select className={`${inputClass} max-w-sm`} value={selected} onChange={(event) => setSelected(event.target.value)}>
+        <select className={`${inputBase} w-full max-w-sm`} value={selected} onChange={(event) => setSelected(event.target.value)}>
           {files.map((file) => (
             <option key={file.path} value={file.path}>
               {file.name} ({formatBytes(file.size)})
             </option>
           ))}
         </select>
-        <select className={`${inputClass} w-36`} value={bytes} onChange={(event) => setBytes(Number(event.target.value))}>
+        <select className={`${inputBase} w-36`} value={bytes} onChange={(event) => setBytes(Number(event.target.value))}>
           <option value={50_000}>50 KB terakhir</option>
           <option value={200_000}>200 KB terakhir</option>
           <option value={1_000_000}>1 MB terakhir</option>
@@ -61,7 +61,7 @@ const FileLogs = () => {
         </Button>
       </div>
       {files.length === 0 ? <EmptyState>Tidak ada file log cloudflared ditemukan di ~/Library/Logs atau ~/.cloudflared</EmptyState> : <LogView text={text} filter={filter} height="h-[560px]" follow={live} />}
-      {selected && <div className="text-[11px] text-zinc-600">{selected} · {formatBytes(size)}</div>}
+      {selected && <div className="text-[11px] text-dim">{selected} · {formatBytes(size)}</div>}
     </div>
   )
 }
@@ -110,23 +110,23 @@ const RemoteTail = () => {
             <input className={inputClass} type="password" value={token} onChange={(event) => setToken(event.target.value)} />
           </Field>
         </div>
-        <div className="flex items-center gap-4 text-zinc-300">
-          <span className="text-zinc-500">Event:</span>
+        <div className="flex items-center gap-4 text-secondary-foreground">
+          <span className="text-muted-foreground">Event:</span>
           {['cloudflared', 'http', 'tcp', 'udp'].map((event) => (
             <label key={event} className="flex items-center gap-1.5">
-              <input type="checkbox" className="accent-orange-500" checked={events.includes(event)} onChange={() => toggle(event)} />
+              <input type="checkbox" className="accent-midground" checked={events.includes(event)} onChange={() => toggle(event)} />
               {event}
             </label>
           ))}
           <label className="ml-auto flex items-center gap-1.5">
-            <input type="checkbox" className="accent-orange-500" checked={json} onChange={(event) => setJson(event.target.checked)} />
+            <input type="checkbox" className="accent-midground" checked={json} onChange={(event) => setJson(event.target.checked)} />
             Output JSON
           </label>
         </div>
         <Button variant="primary" disabled={!tunnel && !token} onClick={() => startProc({ args, label: `tail ${tunnel || 'token'}` })}>
           <Play size={13} /> Mulai stream
         </Button>
-        <p className="text-[11px] text-zinc-600">Hasil muncul di halaman Proses. Butuh login (cert.pem) atau management token.</p>
+        <p className="text-[11px] text-dim">Hasil muncul di halaman Proses. Butuh login (cert.pem) atau management token.</p>
       </div>
     </Card>
   )
@@ -222,11 +222,11 @@ const MetricsView = () => {
         <Button onClick={load}>
           <RefreshCw size={13} />
         </Button>
-        <label className="flex items-center gap-2 pb-2 text-zinc-400">
-          <input type="checkbox" className="accent-orange-500" checked={auto} onChange={(event) => setAuto(event.target.checked)} />
+        <label className="flex items-center gap-2 pb-2 text-muted-foreground">
+          <input type="checkbox" className="accent-midground" checked={auto} onChange={(event) => setAuto(event.target.checked)} />
           Auto 5 dtk
         </label>
-        {scan && <span className="pb-2 text-xs text-zinc-500">{scan}</span>}
+        {scan && <span className="pb-2 text-xs text-muted-foreground">{scan}</span>}
       </div>
       {state.error && <Notice tone="error">{state.error}</Notice>}
       <div className="grid grid-cols-4 gap-3">
@@ -240,13 +240,13 @@ const MetricsView = () => {
           ['Healthcheck', state.health || '-'],
           ['Connector ID', readyJson?.connectorId ? readyJson.connectorId.slice(0, 13) : '-']
         ].map(([label, value]) => (
-          <div key={label as string} className="rounded-lg border border-zinc-800 bg-zinc-950 p-3">
-            <div className="text-xs text-zinc-500">{label}</div>
-            <div className="mt-1 truncate text-lg font-semibold text-zinc-100">{String(value)}</div>
+          <div key={label as string} className="rounded-md bg-card p-3">
+            <div className="text-xs text-muted-foreground">{label}</div>
+            <div className="mt-1 truncate text-lg font-semibold text-foreground">{String(value)}</div>
           </div>
         ))}
       </div>
-      <Card title={`Metrik mentah (${parsed.rows.length})`} actions={<input className={`${inputClass} w-64`} placeholder="Filter..." value={filter} onChange={(event) => setFilter(event.target.value)} />}>
+      <Card title={`Metrik mentah (${parsed.rows.length})`} actions={<input className={`${inputBase} w-64`} placeholder="Filter..." value={filter} onChange={(event) => setFilter(event.target.value)} />}>
         <LogView text={parsed.rows.join('\n') || '(tidak ada data)'} filter={filter} height="h-80" follow={false} />
       </Card>
     </div>

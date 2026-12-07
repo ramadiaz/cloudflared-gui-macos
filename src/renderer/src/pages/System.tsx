@@ -5,9 +5,9 @@ import { useApp, useExec } from '../lib/app'
 import { Badge, Button, Card, CommandPreview, ConfirmButton, Field, inputClass, Notice, PageHeader, PathInput, ResultView } from '../components/ui'
 
 const Row = ({ label, value }: { label: string; value: React.ReactNode }) => (
-  <div className="flex items-center justify-between gap-4 border-b border-zinc-900 py-2 last:border-0">
-    <span className="text-zinc-400">{label}</span>
-    <span className="selectable truncate font-mono text-xs text-zinc-200">{value}</span>
+  <div className="flex items-center justify-between gap-4 border-b border-border/60 py-2 last:border-0">
+    <span className="text-muted-foreground">{label}</span>
+    <span className="selectable truncate font-mono text-xs text-foreground">{value}</span>
   </div>
 )
 
@@ -73,12 +73,12 @@ export const SystemPage = () => {
         </Card>
         <Card title="Login Cloudflare">
           <div className="space-y-3">
-            <p className="text-zinc-400">Browser terbuka untuk memilih zona, lalu cert.pem disimpan ke ~/.cloudflared.</p>
+            <p className="text-muted-foreground">Browser terbuka untuk memilih zona, lalu cert.pem disimpan ke ~/.cloudflared.</p>
             <Field label="Login URL (opsional)">
               <input className={inputClass} value={loginUrl} onChange={(event) => setLoginUrl(event.target.value)} />
             </Field>
-            <label className="flex items-center gap-2 text-zinc-300">
-              <input type="checkbox" className="accent-orange-500" checked={fedramp} onChange={(event) => setFedramp(event.target.checked)} />
+            <label className="flex items-center gap-2 text-secondary-foreground">
+              <input type="checkbox" className="accent-midground" checked={fedramp} onChange={(event) => setFedramp(event.target.checked)} />
               FedRAMP High (--fedramp)
             </label>
             <CommandPreview args={loginArgs} />
@@ -120,8 +120,8 @@ export const SystemPage = () => {
             <Field label="Versi spesifik (opsional, mis. 2026.11.0)">
               <input className={inputClass} value={targetVersion} onChange={(event) => setTargetVersion(event.target.value)} />
             </Field>
-            <label className="flex items-center gap-2 text-zinc-300">
-              <input type="checkbox" className="accent-orange-500" checked={beta} onChange={(event) => setBeta(event.target.checked)} />
+            <label className="flex items-center gap-2 text-secondary-foreground">
+              <input type="checkbox" className="accent-midground" checked={beta} onChange={(event) => setBeta(event.target.checked)} />
               Versi beta (--beta)
             </label>
             <CommandPreview args={updateArgs} />
@@ -153,8 +153,8 @@ export const SystemPage = () => {
             </Field>
             <div className="grid grid-cols-2 gap-x-3 gap-y-1">
               {diagOptions.map((flag) => (
-                <label key={flag} className="flex items-center gap-2 text-zinc-300">
-                  <input type="checkbox" className="accent-orange-500" checked={diagFlags[flag] ?? false} onChange={(event) => setDiagFlags({ ...diagFlags, [flag]: event.target.checked })} />
+                <label key={flag} className="flex items-center gap-2 text-secondary-foreground">
+                  <input type="checkbox" className="accent-midground" checked={diagFlags[flag] ?? false} onChange={(event) => setDiagFlags({ ...diagFlags, [flag]: event.target.checked })} />
                   --{flag}
                 </label>
               ))}
@@ -176,7 +176,7 @@ export const SystemPage = () => {
                 tunnel ready
               </Button>
             </div>
-            <p className="text-[11px] text-zinc-600">Laporan zip ditulis ke ~ (direktori home).</p>
+            <p className="text-[11px] text-dim">Laporan zip ditulis ke ~ (direktori home).</p>
             <ResultView result={ready.result} />
           </div>
         </Card>

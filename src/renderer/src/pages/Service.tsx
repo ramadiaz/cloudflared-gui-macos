@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Play, RefreshCw, Save, Square } from 'lucide-react'
 import { api } from '../lib/api'
 import { useApp, useExec } from '../lib/app'
-import { Badge, Button, Card, CommandPreview, ConfirmButton, Field, inputClass, LogView, Notice, PageHeader, ResultView } from '../components/ui'
+import { Badge, Button, Card, CommandPreview, ConfirmButton, Field, inputClass, LogView, Notice, PageHeader, ResultView, inputBase } from '../components/ui'
 
 export const ServicePage = () => {
   const { service, reloadService, info, notify, tunnels, exec } = useApp()
@@ -70,24 +70,24 @@ export const ServicePage = () => {
         <Card title="Status">
           <div className="space-y-2">
             <div className="flex justify-between">
-              <span className="text-zinc-400">Terpasang</span>
+              <span className="text-muted-foreground">Terpasang</span>
               <Badge tone={service?.installed ? 'ok' : 'neutral'}>{service?.installed ? 'ya' : 'belum'}</Badge>
             </div>
             <div className="flex justify-between">
-              <span className="text-zinc-400">Dimuat di launchd</span>
+              <span className="text-muted-foreground">Dimuat di launchd</span>
               <Badge tone={service?.loaded ? 'ok' : 'neutral'}>{service?.loaded ? 'ya' : 'tidak'}</Badge>
             </div>
             <div className="flex justify-between">
-              <span className="text-zinc-400">State</span>
-              <span className="text-zinc-200">{service?.state ?? '-'}</span>
+              <span className="text-muted-foreground">State</span>
+              <span className="text-foreground">{service?.state ?? '-'}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-zinc-400">PID</span>
-              <span className="text-zinc-200">{service?.pid ?? '-'}</span>
+              <span className="text-muted-foreground">PID</span>
+              <span className="text-foreground">{service?.pid ?? '-'}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-zinc-400">Runs / last exit</span>
-              <span className="text-zinc-200">
+              <span className="text-muted-foreground">Runs / last exit</span>
+              <span className="text-foreground">
                 {service?.runs ?? '-'} / {service?.lastExit ?? '-'}
               </span>
             </div>
@@ -102,7 +102,7 @@ export const ServicePage = () => {
                 <Square size={12} /> Stop
               </Button>
             </div>
-            <p className="text-[11px] text-zinc-600">Stop memakai launchctl bootout, jadi tidak otomatis jalan lagi sampai Start atau login berikutnya (RunAtLoad).</p>
+            <p className="text-[11px] text-dim">Stop memakai launchctl bootout, jadi tidak otomatis jalan lagi sampai Start atau login berikutnya (RunAtLoad).</p>
           </div>
         </Card>
         <Card title="Pasang / hapus">
@@ -184,9 +184,9 @@ export const ServicePage = () => {
             <div className="space-y-3">
               {tunnelArg && (
                 <div className="flex items-center gap-2">
-                  <span className="text-zinc-400">Tunnel yang dijalankan:</span>
+                  <span className="text-muted-foreground">Tunnel yang dijalankan:</span>
                   <select
-                    className={`${inputClass} w-64`}
+                    className={`${inputBase} w-64`}
                     value={tunnelArg}
                     onChange={(event) => setPlist(plist.replace(`<string>run</string>\n\t\t<string>${tunnelArg}</string>`, `<string>run</string>\n\t\t<string>${event.target.value}</string>`))}
                   >
@@ -198,11 +198,11 @@ export const ServicePage = () => {
               )}
               <textarea
                 spellCheck={false}
-                className="selectable h-72 w-full resize-none rounded-md border border-zinc-800 bg-black p-3 font-mono text-xs text-zinc-200 outline-none focus:border-brand/70"
+                className="selectable h-72 w-full resize-none rounded-md border border-border bg-surface p-3 font-mono text-xs text-foreground outline-none focus:border-ring"
                 value={plist}
                 onChange={(event) => setPlist(event.target.value)}
               />
-              <p className="text-[11px] text-zinc-600">Disimpan setelah lolos plutil -lint. Backup: .plist.bak. Restart service untuk menerapkan.</p>
+              <p className="text-[11px] text-dim">Disimpan setelah lolos plutil -lint. Backup: .plist.bak. Restart service untuk menerapkan.</p>
             </div>
           )}
         </Card>

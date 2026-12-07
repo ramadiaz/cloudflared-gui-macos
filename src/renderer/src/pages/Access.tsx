@@ -26,8 +26,8 @@ const LoginTab = () => {
         ['Hanya cetak JWT (--no-verbose)', noVerbose, setNoVerbose],
         ['Tutup halaman auth otomatis (--auto-close)', autoClose, setAutoClose]
       ].map(([label, value, setter]) => (
-        <label key={label as string} className="flex items-center gap-2 text-zinc-300">
-          <input type="checkbox" className="accent-orange-500" checked={value as boolean} onChange={(event) => (setter as (value: boolean) => void)(event.target.checked)} />
+        <label key={label as string} className="flex items-center gap-2 text-secondary-foreground">
+          <input type="checkbox" className="accent-midground" checked={value as boolean} onChange={(event) => (setter as (value: boolean) => void)(event.target.checked)} />
           {label as string}
         </label>
       ))}
@@ -78,8 +78,8 @@ const CurlTab = () => {
       <Field label="Argumen curl tambahan" hint="Dipisah spasi, mis. -X POST -H 'A: b' tidak mendukung quote. Gunakan Terminal untuk kasus rumit.">
         <input className={inputClass} value={extra} onChange={(event) => setExtra(event.target.value)} placeholder="-i -s" />
       </Field>
-      <label className="flex items-center gap-2 text-zinc-300">
-        <input type="checkbox" className="accent-orange-500" checked={allow} onChange={(event) => setAllow(event.target.checked)} />
+      <label className="flex items-center gap-2 text-secondary-foreground">
+        <input type="checkbox" className="accent-midground" checked={allow} onChange={(event) => setAllow(event.target.checked)} />
         --allow-request (-ar)
       </label>
       <CommandPreview args={args} />
@@ -181,8 +181,8 @@ const SshTab = () => {
       <Field label="Hostname">
         <input className={inputClass} value={hostname} onChange={(event) => setHostname(event.target.value)} />
       </Field>
-      <label className="flex items-center gap-2 text-zinc-300">
-        <input type="checkbox" className="accent-orange-500" checked={short} onChange={(event) => setShort(event.target.checked)} />
+      <label className="flex items-center gap-2 text-secondary-foreground">
+        <input type="checkbox" className="accent-midground" checked={short} onChange={(event) => setShort(event.target.checked)} />
         Short-lived certificate
       </label>
       <div className="flex gap-2">

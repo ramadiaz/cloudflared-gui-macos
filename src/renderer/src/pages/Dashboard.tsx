@@ -39,42 +39,42 @@ export const Dashboard = () => {
           <Notice tone="error">Binary cloudflared tidak bisa dijalankan di {info.binary}. Atur path di halaman Sistem.</Notice>
         </div>
       )}
-      <div className="mb-5 grid grid-cols-4 gap-3">
+      <div className="mb-6 grid grid-cols-4 gap-4">
         {[
           { label: 'Tunnel', value: tunnels.length, sub: `${tunnels.filter((tunnel) => tunnel.connections?.length).length} terhubung` },
           { label: 'Koneksi edge', value: totalConnections, sub: 'aktif' },
           { label: 'Proses GUI', value: running.length, sub: `${procs.length} total` },
           { label: 'Service launchd', value: service?.state ?? (service?.installed ? 'tidak dimuat' : 'belum ada'), sub: service?.pid ? `PID ${service.pid}` : '-' }
         ].map((item) => (
-          <div key={item.label} className="rounded-lg border border-zinc-800 bg-zinc-950 p-4">
-            <div className="text-xs text-zinc-500">{item.label}</div>
-            <div className="mt-1 text-2xl font-semibold text-zinc-50">{item.value}</div>
-            <div className="text-xs text-zinc-600">{item.sub}</div>
+          <div key={item.label} className="rounded-md bg-card p-4">
+            <div className="text-xs text-muted-foreground">{item.label}</div>
+            <div className="mt-1 text-2xl font-semibold text-foreground">{item.value}</div>
+            <div className="text-xs text-muted-foreground">{item.sub}</div>
           </div>
         ))}
       </div>
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-2 gap-5">
         <Card
           title="Tunnels"
           actions={
-            <Button small variant="ghost" onClick={() => setPage('tunnels')}>
+            <Button small variant="ghost" className="-mr-2" onClick={() => setPage('tunnels')}>
               Kelola
             </Button>
           }
         >
           {tunnelsError && <Notice tone="error">{tunnelsError}</Notice>}
           {tunnels.length === 0 && !tunnelsError && <EmptyState>Belum ada tunnel</EmptyState>}
-          <div className="space-y-2">
+          <div>
             {tunnels.map((tunnel) => {
               const connections = tunnel.connections ?? []
               return (
-                <div key={tunnel.id} className="flex items-center justify-between rounded-md border border-zinc-900 px-3 py-2">
+                <div key={tunnel.id} className="flex items-center justify-between border-t border-border/60 py-2.5 first:border-t-0">
                   <div className="min-w-0">
-                    <div className="flex items-center gap-2 font-medium text-zinc-200">
-                      <Cloud size={13} className={connections.length ? 'text-brand' : 'text-zinc-600'} />
+                    <div className="flex items-center gap-2 font-medium text-foreground">
+                      <Cloud size={13} className={connections.length ? 'text-midground' : 'text-dim'} />
                       {tunnel.name}
                     </div>
-                    <div className="truncate font-mono text-[11px] text-zinc-600">{tunnel.id}</div>
+                    <div className="truncate font-mono text-[11px] text-dim">{tunnel.id}</div>
                   </div>
                   <Badge tone={connections.length ? 'ok' : 'neutral'}>{connections.length ? `${connections.length} koneksi` : 'tidak aktif'}</Badge>
                 </div>
@@ -85,7 +85,7 @@ export const Dashboard = () => {
         <Card
           title="Service launchd"
           actions={
-            <Button small variant="ghost" onClick={() => setPage('service')}>
+            <Button small variant="ghost" className="-mr-2" onClick={() => setPage('service')}>
               Kelola
             </Button>
           }
@@ -93,16 +93,16 @@ export const Dashboard = () => {
           {service ? (
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-zinc-400">Status</span>
+                <span className="text-muted-foreground">Status</span>
                 <Badge tone={service.state === 'running' ? 'ok' : 'neutral'}>{service.state ?? (service.installed ? 'tidak dimuat' : 'belum terpasang')}</Badge>
               </div>
-              <div className="flex justify-between text-zinc-400">
+              <div className="flex justify-between text-muted-foreground">
                 <span>Runs</span>
-                <span className="text-zinc-200">{service.runs ?? '-'}</span>
+                <span className="text-foreground">{service.runs ?? '-'}</span>
               </div>
-              <div className="flex justify-between text-zinc-400">
+              <div className="flex justify-between text-muted-foreground">
                 <span>Last exit</span>
-                <span className="text-zinc-200">{service.lastExit ?? '-'}</span>
+                <span className="text-foreground">{service.lastExit ?? '-'}</span>
               </div>
               <div className="flex gap-2 pt-2">
                 {(['start', 'stop', 'restart'] as const).map((action) => (
@@ -132,13 +132,13 @@ export const Dashboard = () => {
           {history.length === 0 ? (
             <EmptyState>Belum ada perintah dijalankan</EmptyState>
           ) : (
-            <div className="space-y-1">
+            <div>
               {history.slice(0, 6).map((entry) => (
-                <div key={entry.id} className="flex items-center justify-between gap-3 rounded-md border border-zinc-900 px-3 py-1.5">
-                  <code className="truncate font-mono text-xs text-zinc-300">{formatCommand(entry.args)}</code>
-                  <div className="flex shrink-0 items-center gap-2 text-xs text-zinc-600">
+                <div key={entry.id} className="flex items-center justify-between gap-3 border-t border-border/60 py-2 first:border-t-0">
+                  <code className="truncate font-mono text-xs text-secondary-foreground">{formatCommand(entry.args)}</code>
+                  <div className="flex shrink-0 items-center gap-2 text-xs text-dim">
                     {formatTime(entry.time)}
-                    <Badge tone={entry.code === 0 ? 'ok' : 'error'}>{entry.code}</Badge>
+                    <span className={entry.code === 0 ? 'text-ok' : 'text-destructive'}>exit {entry.code}</span>
                   </div>
                 </div>
               ))}

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Plus, RefreshCw, Search, Trash2 } from 'lucide-react'
 import { useApp, useExec } from '../lib/app'
 import { formatTime } from '../lib/format'
-import { Badge, Button, Card, CommandPreview, ConfirmButton, EmptyState, Field, inputClass, Modal, NeedLogin, Notice, PageHeader, ResultView, Tabs, TunnelSelect } from '../components/ui'
+import { Badge, Button, Card, CommandPreview, ConfirmButton, EmptyState, Field, inputClass, Modal, NeedLogin, Notice, PageHeader, ResultView, Tabs, TunnelSelect, inputBase } from '../components/ui'
 
 interface IpRoute {
   id?: string
@@ -165,8 +165,8 @@ const IpRoutes = () => {
           <Field label="Network superset dari">
             <input className={inputClass} value={superset} onChange={(event) => setSuperset(event.target.value)} placeholder="10.0.1.0/24" />
           </Field>
-          <label className="flex items-center gap-2 pt-5 text-zinc-300">
-            <input type="checkbox" className="accent-orange-500" checked={deleted} onChange={(event) => setDeleted(event.target.checked)} />
+          <label className="flex items-center gap-2 pt-5 text-secondary-foreground">
+            <input type="checkbox" className="accent-midground" checked={deleted} onChange={(event) => setDeleted(event.target.checked)} />
             Hanya yang sudah dihapus
           </label>
         </div>
@@ -176,17 +176,17 @@ const IpRoutes = () => {
         {routes.length === 0 ? (
           <EmptyState>Belum ada IP route</EmptyState>
         ) : (
-          <div className="space-y-1.5">
+          <div>
             {routes.map((route, index) => (
-              <div key={route.id ?? index} className="flex items-center justify-between rounded-md border border-zinc-900 px-3 py-2">
+              <div key={route.id ?? index} className="flex items-center justify-between border-t border-border/60 py-2.5 first:border-t-0">
                 <div>
                   <div className="flex items-center gap-2">
-                    <code className="font-mono text-zinc-100">{route.network}</code>
-                    <span className="text-zinc-500">→</span>
-                    <span className="text-zinc-300">{route.tunnel_name ?? tunnels.find((tunnel) => tunnel.id === route.tunnel_id)?.name ?? route.tunnel_id}</span>
+                    <code className="font-mono text-foreground">{route.network}</code>
+                    <span className="text-muted-foreground">→</span>
+                    <span className="text-secondary-foreground">{route.tunnel_name ?? tunnels.find((tunnel) => tunnel.id === route.tunnel_id)?.name ?? route.tunnel_id}</span>
                     {route.virtual_network_id && <Badge>{vnets.find((item) => item.id === route.virtual_network_id)?.name ?? 'vnet'}</Badge>}
                   </div>
-                  <div className="text-[11px] text-zinc-600">
+                  <div className="text-[11px] text-dim">
                     {route.comment || '(tanpa komentar)'}
                     {route.created_at && ` · ${formatTime(route.created_at)}`}
                   </div>
@@ -216,7 +216,7 @@ const IpRoutes = () => {
       <Card title="Cek route untuk sebuah IP">
         <div className="flex gap-2">
           <input className={inputClass} value={ip} onChange={(event) => setIp(event.target.value)} placeholder="10.0.0.5" />
-          <select className={`${inputClass} w-56`} value={checkVnet} onChange={(event) => setCheckVnet(event.target.value)}>
+          <select className={`${inputBase} w-56`} value={checkVnet} onChange={(event) => setCheckVnet(event.target.value)}>
             <option value="">(vnet default)</option>
             {vnets.map((item) => (
               <option key={item.id} value={item.id}>
@@ -282,8 +282,8 @@ const Vnets = () => {
           <Field label="Komentar">
             <input className={inputClass} value={comment} onChange={(event) => setComment(event.target.value)} />
           </Field>
-          <label className="flex items-center gap-2 pb-2 text-zinc-300">
-            <input type="checkbox" className="accent-orange-500" checked={makeDefault} onChange={(event) => setMakeDefault(event.target.checked)} />
+          <label className="flex items-center gap-2 pb-2 text-secondary-foreground">
+            <input type="checkbox" className="accent-midground" checked={makeDefault} onChange={(event) => setMakeDefault(event.target.checked)} />
             Jadikan default
           </label>
           <Button
@@ -306,8 +306,8 @@ const Vnets = () => {
       <Card
         title="Virtual networks"
         actions={
-          <label className="flex items-center gap-2 text-zinc-400">
-            <input type="checkbox" className="accent-orange-500" checked={showDeleted} onChange={(event) => setShowDeleted(event.target.checked)} />
+          <label className="flex items-center gap-2 text-muted-foreground">
+            <input type="checkbox" className="accent-midground" checked={showDeleted} onChange={(event) => setShowDeleted(event.target.checked)} />
             Tampilkan yang dihapus
           </label>
         }
@@ -315,16 +315,16 @@ const Vnets = () => {
         {vnets.length === 0 ? (
           <EmptyState>Tidak ada virtual network</EmptyState>
         ) : (
-          <div className="space-y-1.5">
+          <div>
             {vnets.map((item) => (
-              <div key={item.id} className="flex items-center justify-between rounded-md border border-zinc-900 px-3 py-2">
+              <div key={item.id} className="flex items-center justify-between border-t border-border/60 py-2.5 first:border-t-0">
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="font-medium text-zinc-100">{item.name}</span>
+                    <span className="font-medium text-foreground">{item.name}</span>
                     {item.is_default_network && <Badge tone="brand">default</Badge>}
                   </div>
-                  <div className="selectable font-mono text-[11px] text-zinc-600">{item.id}</div>
-                  <div className="text-[11px] text-zinc-600">{item.comment}</div>
+                  <div className="selectable font-mono text-[11px] text-dim">{item.id}</div>
+                  <div className="text-[11px] text-dim">{item.comment}</div>
                 </div>
                 {!showDeleted && (
                   <div className="flex gap-1.5">
@@ -371,8 +371,8 @@ const Vnets = () => {
               <input className={inputClass} value={editComment} onChange={(event) => setEditComment(event.target.value)} />
             </Field>
             {!editing.is_default_network && (
-              <label className="flex items-center gap-2 text-zinc-300">
-                <input type="checkbox" className="accent-orange-500" checked={editDefault} onChange={(event) => setEditDefault(event.target.checked)} />
+              <label className="flex items-center gap-2 text-secondary-foreground">
+                <input type="checkbox" className="accent-midground" checked={editDefault} onChange={(event) => setEditDefault(event.target.checked)} />
                 Jadikan default
               </label>
             )}
@@ -404,8 +404,8 @@ const Vnets = () => {
 const ForceDelete = ({ id, onDone }: { id: string; onDone: () => void }) => {
   const { exec, notify } = useApp()
   return (
-    <div className="rounded-md border border-red-900 p-3">
-      <p className="mb-2 text-xs text-red-300">Jika masih dipakai, hapus paksa: IP route di dalamnya ikut terhapus dan perangkat WARP dipindah ke vnet default.</p>
+    <div className="rounded-md border border-destructive/40 p-3">
+      <p className="mb-2 text-xs text-destructive">Jika masih dipakai, hapus paksa: IP route di dalamnya ikut terhapus dan perangkat WARP dipindah ke vnet default.</p>
       <Button
         small
         variant="danger"

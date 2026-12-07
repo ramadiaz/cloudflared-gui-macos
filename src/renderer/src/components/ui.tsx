@@ -6,14 +6,16 @@ import { formatCommand } from '../lib/format'
 import type { FieldSpec, FieldValues } from '../lib/fields'
 
 const buttonVariants = {
-  default: 'bg-zinc-800 hover:bg-zinc-700 text-zinc-100 border-zinc-700',
-  primary: 'bg-brand hover:bg-orange-500 text-black border-transparent font-medium',
-  danger: 'bg-red-950/60 hover:bg-red-900/70 text-red-300 border-red-900',
-  ghost: 'bg-transparent hover:bg-zinc-800 text-zinc-300 border-transparent'
+  default: 'border-border bg-transparent text-foreground hover:bg-secondary',
+  primary: 'border-transparent bg-primary font-medium text-primary-foreground hover:bg-white disabled:bg-secondary disabled:text-dim disabled:opacity-100',
+  danger: 'border-border bg-transparent text-destructive hover:border-destructive/60 hover:bg-destructive/10',
+  ghost: 'border-transparent bg-transparent text-secondary-foreground hover:bg-secondary'
 }
 
-export const inputClass =
-  'w-full rounded-md border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-zinc-100 placeholder:text-zinc-600 outline-none focus:border-brand/70 disabled:opacity-50'
+export const inputBase =
+  'block rounded-lg border border-border bg-surface px-2.5 py-1.5 font-sans text-foreground placeholder:text-dim outline-none focus:border-ring disabled:opacity-50'
+
+export const inputClass = `w-full ${inputBase}`
 
 export const Button = ({
   variant = 'default',
@@ -38,53 +40,53 @@ export const Button = ({
 
 export const Badge = ({ tone = 'neutral', children }: { tone?: 'ok' | 'warn' | 'error' | 'neutral' | 'brand'; children: ReactNode }) => {
   const tones = {
-    ok: 'bg-emerald-950 text-emerald-400 border-emerald-900',
-    warn: 'bg-amber-950 text-amber-400 border-amber-900',
-    error: 'bg-red-950 text-red-400 border-red-900',
-    neutral: 'bg-zinc-900 text-zinc-400 border-zinc-800',
-    brand: 'bg-brand-soft text-brand border-brand/30'
+    ok: 'bg-ok/10 text-ok',
+    warn: 'bg-warn/10 text-warn',
+    error: 'bg-destructive/15 text-destructive',
+    neutral: 'bg-secondary text-secondary-foreground',
+    brand: 'bg-secondary text-foreground'
   }
-  return <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] ${tones[tone]}`}>{children}</span>
+  return <span className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] ${tones[tone]}`}>{children}</span>
 }
 
 export const PageHeader = ({ title, subtitle, actions }: { title: string; subtitle?: string; actions?: ReactNode }) => (
-  <div className="mb-5 flex items-start justify-between gap-4">
-    <div>
-      <h1 className="text-lg font-semibold text-zinc-50">{title}</h1>
-      {subtitle && <p className="mt-0.5 text-zinc-500">{subtitle}</p>}
+  <div className="mb-6 flex items-start justify-between gap-4">
+    <div className="min-w-0">
+      <h1 className="text-xl font-semibold text-foreground">{title}</h1>
+      {subtitle && <p className="mt-1 break-words text-[13px] text-muted-foreground">{subtitle}</p>}
     </div>
-    <div className="flex items-center gap-2">{actions}</div>
+    <div className="flex shrink-0 items-center gap-2">{actions}</div>
   </div>
 )
 
 export const Card = ({ title, actions, children, className = '' }: { title?: string; actions?: ReactNode; children: ReactNode; className?: string }) => (
-  <section className={`rounded-lg border border-zinc-800 bg-zinc-950 ${className}`}>
+  <section className={`rounded-md border border-border/60 bg-card ${className}`}>
     {(title || actions) && (
-      <header className="flex items-center justify-between border-b border-zinc-800 px-4 py-2.5">
-        <h2 className="font-medium text-zinc-200">{title}</h2>
+      <header className="flex items-center justify-between px-4 pt-3.5">
+        <h2 className="text-[13px] font-semibold text-foreground">{title}</h2>
         <div className="flex items-center gap-2">{actions}</div>
       </header>
     )}
-    <div className="p-4">{children}</div>
+    <div className={title || actions ? 'px-4 pb-4 pt-3' : 'p-4'}>{children}</div>
   </section>
 )
 
 export const Field = ({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) => (
   <label className="block">
-    <span className="mb-1 block text-xs text-zinc-400">{label}</span>
+    <span className="mb-1 block text-xs text-muted-foreground">{label}</span>
     {children}
-    {hint && <span className="mt-1 block text-[11px] text-zinc-600">{hint}</span>}
+    {hint && <span className="mt-1 block text-[11px] text-dim">{hint}</span>}
   </label>
 )
 
 export const Tabs = <T extends string>({ tabs, value, onChange }: { tabs: { id: T; label: string }[]; value: T; onChange: (id: T) => void }) => (
-  <div className="mb-4 flex gap-1 border-b border-zinc-800">
+  <div className="mb-5 flex gap-5">
     {tabs.map((tab) => (
       <button
         key={tab.id}
         onClick={() => onChange(tab.id)}
-        className={`-mb-px border-b-2 px-3 py-2 transition-colors ${
-          value === tab.id ? 'border-brand text-zinc-50' : 'border-transparent text-zinc-500 hover:text-zinc-300'
+        className={`relative py-1.5 text-[13px] transition-colors ${
+          value === tab.id ? 'text-foreground after:absolute after:inset-x-0 after:-bottom-px after:h-px after:bg-foreground' : 'text-muted-foreground hover:text-foreground'
         }`}
       >
         {tab.label}
@@ -93,22 +95,32 @@ export const Tabs = <T extends string>({ tabs, value, onChange }: { tabs: { id: 
   </div>
 )
 
-export const Modal = ({ title, onClose, children, wide }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean }) => (
-  <div className="fixed inset-0 z-40 flex items-start justify-center overflow-y-auto bg-black/70 p-8" onMouseDown={onClose}>
-    <div
-      className={`w-full ${wide ? 'max-w-4xl' : 'max-w-lg'} rounded-xl border border-zinc-800 bg-zinc-950 shadow-2xl`}
-      onMouseDown={(event) => event.stopPropagation()}
-    >
-      <header className="flex items-center justify-between border-b border-zinc-800 px-4 py-3">
-        <h2 className="font-medium text-zinc-100">{title}</h2>
-        <button onClick={onClose} className="text-zinc-500 hover:text-zinc-200">
-          <X size={16} />
-        </button>
-      </header>
-      <div className="p-4">{children}</div>
+export const Modal = ({ title, onClose, children, wide }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean }) => {
+  useEffect(() => {
+    const handler = (event: KeyboardEvent) => event.key === 'Escape' && onClose()
+    window.addEventListener('keydown', handler)
+    return () => window.removeEventListener('keydown', handler)
+  }, [onClose])
+
+  return (
+    <div className="fixed inset-0 z-40 flex items-start justify-center overflow-y-auto bg-background/80 p-8 backdrop-blur-sm" onMouseDown={onClose}>
+      <div
+        className={`w-full ${wide ? 'max-w-4xl' : 'max-w-lg'} rounded-lg border border-border bg-popover shadow-2xl`}
+        onMouseDown={(event) => event.stopPropagation()}
+      >
+        <header className="flex items-center justify-between px-4 pt-3">
+          <h2 className="min-w-0 truncate text-sm font-semibold text-foreground" title={title}>
+            {title}
+          </h2>
+          <button onClick={onClose} className="-mr-2 flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-secondary hover:text-foreground">
+            <X size={16} />
+          </button>
+        </header>
+        <div className="p-4 pt-3">{children}</div>
+      </div>
     </div>
-  </div>
-)
+  )
+}
 
 export const ConfirmButton = ({
   label,
@@ -140,7 +152,7 @@ export const ConfirmButton = ({
       </Button>
       {open && (
         <Modal title={title} onClose={() => setOpen(false)}>
-          <div className="space-y-3 text-zinc-300">
+          <div className="space-y-3 text-secondary-foreground">
             <div>{message}</div>
             {children}
             <div className="flex justify-end gap-2 pt-2">
@@ -177,7 +189,7 @@ export const CopyButton = ({ text, small = true }: { text: string; small?: boole
         setTimeout(() => setDone(false), 1200)
       }}
     >
-      {done ? <Check size={13} className="text-emerald-400" /> : <Copy size={13} />}
+      {done ? <Check size={13} className="text-ok" /> : <Copy size={13} />}
       {done ? 'Tersalin' : 'Salin'}
     </Button>
   )
@@ -187,8 +199,8 @@ export const CommandPreview = ({ args }: { args: string[] }) => {
   const { info } = useApp()
   const text = formatCommand(args, info?.binary ? 'cloudflared' : 'cloudflared')
   return (
-    <div className="flex items-start justify-between gap-2 rounded-md border border-zinc-800 bg-black px-3 py-2">
-      <code className="selectable break-all font-mono text-xs text-emerald-400">$ {text}</code>
+    <div className="flex items-center justify-between gap-2 rounded-md bg-surface px-3 py-1.5">
+      <code className="selectable break-all font-mono text-xs text-ok">$ {text}</code>
       <CopyButton text={text} />
     </div>
   )
@@ -198,21 +210,21 @@ export const ResultView = ({ result }: { result: { code: number; stdout: string;
   if (!result) return null
   const output = [result.stdout.trim(), result.stderr.trim()].filter(Boolean).join('\n')
   return (
-    <div className={`rounded-md border ${result.code === 0 ? 'border-zinc-800' : 'border-red-900'} bg-black`}>
-      <div className="flex items-center justify-between border-b border-zinc-900 px-3 py-1.5 text-xs">
+    <div className="rounded-md bg-surface">
+      <div className="flex items-center justify-between px-3 pt-2 text-xs">
         <Badge tone={result.code === 0 ? 'ok' : 'error'}>exit {result.code}</Badge>
         <CopyButton text={output} />
       </div>
-      <pre className="selectable max-h-96 overflow-auto whitespace-pre-wrap break-all p-3 font-mono text-xs text-zinc-300">{output || '(tidak ada output)'}</pre>
+      <pre className="selectable max-h-96 overflow-auto whitespace-pre-wrap break-all p-3 font-mono text-xs text-secondary-foreground">{output || '(tidak ada output)'}</pre>
     </div>
   )
 }
 
 const levelTone = (line: string) => {
-  if (/ ERR |\bERROR\b|\[error\]|"level":"error"/.test(line)) return 'text-red-400'
-  if (/ WRN |\bWARN/.test(line) || /"level":"warn"/.test(line)) return 'text-amber-400'
-  if (/ DBG |"level":"debug"/.test(line)) return 'text-zinc-500'
-  return 'text-zinc-300'
+  if (/ ERR |\bERROR\b|\[error\]|"level":"error"/.test(line)) return 'text-destructive'
+  if (/ WRN |\bWARN/.test(line) || /"level":"warn"/.test(line)) return 'text-warn'
+  if (/ DBG |"level":"debug"/.test(line)) return 'text-muted-foreground'
+  return 'text-secondary-foreground'
 }
 
 export const LogView = ({ text, filter = '', follow = true, height = 'h-96' }: { text: string; filter?: string; follow?: boolean; height?: string }) => {
@@ -229,7 +241,7 @@ export const LogView = ({ text, filter = '', follow = true, height = 'h-96' }: {
   }, [lines, follow])
 
   return (
-    <div ref={ref} className={`selectable ${height} overflow-auto rounded-md border border-zinc-800 bg-black p-3 font-mono text-[11.5px] leading-relaxed`}>
+    <div ref={ref} className={`selectable ${height} overflow-auto rounded-md bg-surface p-3 font-mono text-[11.5px] leading-relaxed`}>
       {lines.map((line, index) => (
         <div key={index} className={`whitespace-pre-wrap break-all ${levelTone(line)}`}>
           {line || ' '}
@@ -239,17 +251,15 @@ export const LogView = ({ text, filter = '', follow = true, height = 'h-96' }: {
   )
 }
 
-export const EmptyState = ({ children }: { children: ReactNode }) => (
-  <div className="rounded-md border border-dashed border-zinc-800 px-4 py-8 text-center text-zinc-500">{children}</div>
-)
+export const EmptyState = ({ children }: { children: ReactNode }) => <div className="px-4 py-8 text-center text-muted-foreground">{children}</div>
 
 export const Notice = ({ tone = 'warn', children }: { tone?: 'warn' | 'error' | 'info'; children: ReactNode }) => {
   const tones = {
-    warn: 'border-amber-900 bg-amber-950/40 text-amber-300',
-    error: 'border-red-900 bg-red-950/40 text-red-300',
-    info: 'border-sky-900 bg-sky-950/40 text-sky-300'
+    warn: 'bg-warn/10 text-warn',
+    error: 'bg-destructive/10 text-destructive',
+    info: 'border border-border/60 text-secondary-foreground'
   }
-  return <div className={`rounded-md border px-3 py-2 ${tones[tone]}`}>{children}</div>
+  return <div className={`rounded-md px-3 py-2 ${tones[tone]}`}>{children}</div>
 }
 
 export const NeedLogin = () => {
@@ -299,8 +309,8 @@ const FieldInput = ({ spec, value, onChange }: { spec: FieldSpec; value: string 
   if (spec.kind === 'bool') {
     return (
       <label className="flex items-center gap-2 py-1.5">
-        <input type="checkbox" className="accent-orange-500" checked={value === true} onChange={(event) => onChange(event.target.checked)} />
-        <span className="text-zinc-300">{spec.label}</span>
+        <input type="checkbox" className="accent-midground" checked={value === true} onChange={(event) => onChange(event.target.checked)} />
+        <span className="text-secondary-foreground">{spec.label}</span>
       </label>
     )
   }
@@ -356,19 +366,19 @@ export const FlagForm = ({
   }, [specs])
 
   return (
-    <div className="space-y-2">
+    <div className="border-t border-border/60">
       {groups.map(([group, items], index) => {
         const active = items.filter((item) => (item.kind === 'bool' ? values[item.name] === true : Boolean(values[item.name]))).length
         return (
-          <details key={group} open={index < openGroups} className="rounded-md border border-zinc-800">
-            <summary className="flex items-center justify-between px-3 py-2 text-zinc-300 hover:bg-zinc-900">
+          <details key={group} open={index < openGroups} className="border-b border-border/60">
+            <summary className="flex items-center justify-between px-1 py-2.5 text-foreground hover:text-white">
               <span className="flex items-center gap-1.5">
-                <ChevronRight size={13} className="text-zinc-600" />
+                <ChevronRight size={13} className="text-dim" />
                 {group}
               </span>
               {active > 0 && <Badge tone="brand">{active} aktif</Badge>}
             </summary>
-            <div className="grid grid-cols-2 gap-x-4 gap-y-3 border-t border-zinc-800 p-3">
+            <div className="grid grid-cols-2 gap-x-4 gap-y-3 px-1 pb-4 pt-1">
               {items.map((spec) => (
                 <div key={spec.name} className={spec.kind === 'list' || spec.kind === 'secret' ? 'col-span-2' : ''}>
                   <FieldInput spec={spec} value={values[spec.name] ?? ''} onChange={(value) => onChange({ ...values, [spec.name]: value })} />
@@ -390,9 +400,9 @@ export const DataTable = ({ rows }: { rows: Record<string, unknown>[] }) => {
   }, [rows])
   if (rows.length === 0) return <EmptyState>Tidak ada data</EmptyState>
   return (
-    <div className="overflow-auto rounded-md border border-zinc-800">
+    <div className="overflow-auto">
       <table className="w-full text-left text-xs">
-        <thead className="bg-zinc-900 text-zinc-500">
+        <thead className="text-muted-foreground">
           <tr>
             {columns.map((column) => (
               <th key={column} className="whitespace-nowrap px-3 py-2 font-medium">
@@ -403,9 +413,9 @@ export const DataTable = ({ rows }: { rows: Record<string, unknown>[] }) => {
         </thead>
         <tbody>
           {rows.map((row, index) => (
-            <tr key={index} className="border-t border-zinc-900">
+            <tr key={index} className="border-t border-border/60">
               {columns.map((column) => (
-                <td key={column} className="selectable whitespace-nowrap px-3 py-2 font-mono text-zinc-300">
+                <td key={column} className="selectable whitespace-nowrap px-3 py-2 font-mono text-secondary-foreground">
                   {String(row[column] ?? '')}
                 </td>
               ))}

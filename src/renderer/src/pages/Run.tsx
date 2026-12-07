@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { Play } from 'lucide-react'
 import { useApp } from '../lib/app'
 import { buildFlags, emptyValues, missingRequired, originFlags, runFlags, text, list, tunnelFlags, type FieldValues } from '../lib/fields'
-import { Button, Card, CommandPreview, Field, FlagForm, NeedLogin, Notice, PageHeader, Tabs, TunnelSelect } from '../components/ui'
+import { Button, Card, CommandPreview, Field, FlagForm, NeedLogin, Notice, PageHeader, Tabs, TunnelSelect, inputClass } from '../components/ui'
 
 type Mode = 'named' | 'token' | 'quick'
 
@@ -84,18 +84,19 @@ export const RunPage = () => {
             openGroups={mode === 'quick' ? 2 : 0}
           />
         </div>
-        <div className="space-y-3">
+        <div className="sticky top-0 space-y-3 self-start">
           <Card title="Eksekusi">
             <div className="space-y-3">
               <Field label="Label proses">
                 <input
-                  className="w-full rounded-md border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-zinc-100 outline-none focus:border-brand/70"
+                  className={inputClass}
                   value={label}
                   placeholder={mode === 'quick' ? 'quick tunnel' : tunnel ? `run ${tunnel}` : 'run'}
                   onChange={(event) => setLabel(event.target.value)}
                 />
               </Field>
               <CommandPreview args={args.map((arg, index) => (args[index - 1] === '--token' ? '***' : arg))} />
+              {(needsTunnel || needsToken) && <Notice tone="info">{needsTunnel ? 'Pilih tunnel dulu sebelum menjalankan.' : 'Isi token atau token file di grup Kredensial.'}</Notice>}
               {missing.length > 0 && <Notice>Wajib diisi: {missing.map((spec) => spec.label).join(', ')}</Notice>}
               <Button
                 variant="primary"
@@ -105,7 +106,7 @@ export const RunPage = () => {
               >
                 <Play size={13} /> Jalankan
               </Button>
-              <p className="text-[11px] leading-relaxed text-zinc-600">
+              <p className="text-[11px] leading-relaxed text-dim">
                 Proses akan dihentikan saat GUI ditutup. Untuk jalan permanen di background, pasang sebagai Service di halaman Service.
               </p>
             </div>

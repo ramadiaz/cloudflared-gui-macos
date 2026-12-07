@@ -4,7 +4,7 @@ import type { Tunnel, TunnelInfo } from '../../../shared/types'
 import { api } from '../lib/api'
 import { useApp, useExec } from '../lib/app'
 import { formatTime, mask } from '../lib/format'
-import { Badge, Button, Card, CommandPreview, CopyButton, DataTable, EmptyState, Field, inputClass, Modal, NeedLogin, Notice, PageHeader, PathInput, ResultView } from '../components/ui'
+import { Badge, Button, Card, CommandPreview, CopyButton, DataTable, EmptyState, Field, inputClass, Modal, NeedLogin, Notice, PageHeader, PathInput, ResultView, inputBase } from '../components/ui'
 
 type ModalState = { kind: 'create' } | { kind: 'info' | 'token' | 'delete' | 'cleanup' | 'route'; tunnel: Tunnel } | null
 
@@ -70,8 +70,8 @@ const InfoView = ({ tunnel }: { tunnel: Tunnel }) => {
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <label className="flex items-center gap-2 text-zinc-300">
-          <input type="checkbox" className="accent-orange-500" checked={recent} onChange={(event) => setRecent(event.target.checked)} />
+        <label className="flex items-center gap-2 text-secondary-foreground">
+          <input type="checkbox" className="accent-midground" checked={recent} onChange={(event) => setRecent(event.target.checked)} />
           Tampilkan koneksi yang baru terputus
         </label>
         <Button small onClick={load}>
@@ -81,12 +81,12 @@ const InfoView = ({ tunnel }: { tunnel: Tunnel }) => {
       {error && <Notice tone="error">{error}</Notice>}
       {data && (!data.conns || data.conns.length === 0) && <EmptyState>Tidak ada connector aktif</EmptyState>}
       {data?.conns?.map((connector) => (
-        <div key={connector.id} className="rounded-md border border-zinc-800 p-3">
+        <div key={connector.id} className="border-t border-border/60 py-3 first:border-t-0">
           <div className="mb-2 flex flex-wrap items-center gap-2">
-            <code className="font-mono text-xs text-zinc-300">{connector.id}</code>
+            <code className="font-mono text-xs text-secondary-foreground">{connector.id}</code>
             <Badge tone="brand">{connector.version}</Badge>
             <Badge>{connector.arch}</Badge>
-            <span className="text-xs text-zinc-500">sejak {formatTime(connector.run_at)}</span>
+            <span className="text-xs text-muted-foreground">sejak {formatTime(connector.run_at)}</span>
           </div>
           <DataTable rows={(connector.conns ?? []) as unknown as Record<string, unknown>[]} />
         </div>
@@ -106,7 +106,7 @@ const TokenView = ({ tunnel }: { tunnel: Tunnel }) => {
   if (error) return <Notice tone="error">{error}</Notice>
   return (
     <div className="space-y-3">
-      <div className="selectable break-all rounded-md border border-zinc-800 bg-black p-3 font-mono text-xs text-zinc-300">{token ? (show ? token : mask(token)) : 'Memuat...'}</div>
+      <div className="selectable break-all rounded-md border border-border bg-surface p-3 font-mono text-xs text-secondary-foreground">{token ? (show ? token : mask(token)) : 'Memuat...'}</div>
       <div className="flex gap-2">
         <Button small onClick={() => setShow(!show)}>
           {show ? <EyeOff size={12} /> : <Eye size={12} />} {show ? 'Sembunyikan' : 'Tampilkan'}
@@ -129,8 +129,8 @@ const DeleteView = ({ tunnel, onDone }: { tunnel: Tunnel; onDone: () => void }) 
       <Notice tone="error">
         Menghapus tunnel <b>{tunnel.name}</b> tidak bisa dibatalkan. Credentials file lokal tidak ikut terhapus.
       </Notice>
-      <label className="flex items-center gap-2 text-zinc-300">
-        <input type="checkbox" className="accent-orange-500" checked={force} onChange={(event) => setForce(event.target.checked)} />
+      <label className="flex items-center gap-2 text-secondary-foreground">
+        <input type="checkbox" className="accent-midground" checked={force} onChange={(event) => setForce(event.target.checked)} />
         Paksa hapus (-f) walau masih terhubung atau punya route IP
       </label>
       <Field label={`Ketik "${tunnel.name}" untuk konfirmasi`}>
@@ -167,7 +167,7 @@ const CleanupView = ({ tunnel }: { tunnel: Tunnel }) => {
   const args = ['tunnel', 'cleanup', ...(connector ? ['-c', connector] : []), tunnel.id]
   return (
     <div className="space-y-3">
-      <p className="text-zinc-400">Menghapus catatan koneksi lama yang tersisa. Berguna bila tunnel gagal jalan karena koneksi lama.</p>
+      <p className="text-muted-foreground">Menghapus catatan koneksi lama yang tersisa. Berguna bila tunnel gagal jalan karena koneksi lama.</p>
       <Field label="Connector ID (opsional, kosong = semua)">
         <input className={inputClass} value={connector} onChange={(event) => setConnector(event.target.value)} />
       </Field>
@@ -220,8 +220,8 @@ const RouteView = ({ tunnel }: { tunnel: Tunnel }) => {
         </Field>
       )}
       {kind === 'dns' && (
-        <label className="flex items-center gap-2 text-zinc-300">
-          <input type="checkbox" className="accent-orange-500" checked={overwrite} onChange={(event) => setOverwrite(event.target.checked)} />
+        <label className="flex items-center gap-2 text-secondary-foreground">
+          <input type="checkbox" className="accent-midground" checked={overwrite} onChange={(event) => setOverwrite(event.target.checked)} />
           Timpa DNS record yang sudah ada (-f)
         </label>
       )}
@@ -311,14 +311,14 @@ export const TunnelsPage = () => {
       />
       <NeedLogin />
       <div className="mb-3 flex items-center gap-3">
-        <input className={`${inputClass} max-w-xs`} placeholder="Cari nama atau ID..." value={filter} onChange={(event) => setFilter(event.target.value)} />
-        <select className={`${inputClass} w-44`} value={sort} onChange={(event) => setSort(event.target.value as typeof sort)}>
+        <input className={`${inputBase} min-w-0 max-w-xs flex-1`} placeholder="Cari nama atau ID..." value={filter} onChange={(event) => setFilter(event.target.value)} />
+        <select className={`${inputBase} w-40 shrink-0`} value={sort} onChange={(event) => setSort(event.target.value as typeof sort)}>
           <option value="name">Urut: nama</option>
           <option value="created">Urut: terbaru</option>
           <option value="connections">Urut: koneksi</option>
         </select>
-        <label className="flex items-center gap-2 text-zinc-400">
-          <input type="checkbox" className="accent-orange-500" checked={showDeleted} onChange={(event) => setShowDeleted(event.target.checked)} />
+        <label className="flex shrink-0 items-center gap-2 whitespace-nowrap text-muted-foreground">
+          <input type="checkbox" className="accent-midground" checked={showDeleted} onChange={(event) => setShowDeleted(event.target.checked)} />
           Tampilkan yang dihapus
         </label>
       </div>
@@ -335,15 +335,15 @@ export const TunnelsPage = () => {
               <div className="flex items-center justify-between gap-4">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <Cloud size={15} className={connections.length ? 'text-brand' : 'text-zinc-600'} />
-                    <span className="font-medium text-zinc-100">{tunnel.name}</span>
+                    <Cloud size={15} className={connections.length ? 'text-midground' : 'text-dim'} />
+                    <span className="font-medium text-foreground">{tunnel.name}</span>
                     {isDeleted ? <Badge tone="error">dihapus</Badge> : <Badge tone={connections.length ? 'ok' : 'neutral'}>{connections.length ? `${connections.length} koneksi` : 'tidak aktif'}</Badge>}
                     {proc && <Badge tone="brand">dari GUI</Badge>}
                     {!proc && ownedByService && <Badge tone="brand">service launchd · PID {service?.pid}</Badge>}
                     {!proc && !ownedByService && connections.length > 0 && !isDeleted && <Badge tone="warn">eksternal</Badge>}
                   </div>
-                  <div className="selectable mt-1 font-mono text-[11px] text-zinc-500">{tunnel.id}</div>
-                  <div className="mt-0.5 text-[11px] text-zinc-600">
+                  <div className="selectable mt-1 font-mono text-[11px] text-muted-foreground">{tunnel.id}</div>
+                  <div className="mt-0.5 text-[11px] text-dim">
                     Dibuat {formatTime(tunnel.created_at)}
                     {connections.length > 0 && ` · edge ${[...new Set(connections.map((connection) => connection.colo_name))].join(', ')}`}
                   </div>
@@ -391,7 +391,7 @@ export const TunnelsPage = () => {
                         <Play size={12} /> Run
                       </Button>
                     ) : (
-                      <Button small variant="primary" onClick={() => startProc({ args: ['tunnel', 'run', tunnel.name], label: `run ${tunnel.name}` })}>
+                      <Button small onClick={() => startProc({ args: ['tunnel', 'run', tunnel.name], label: `run ${tunnel.name}` })}>
                         <Play size={12} /> Run
                       </Button>
                     )}

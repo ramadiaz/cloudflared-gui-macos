@@ -65,8 +65,8 @@ const KeyEditor = ({
     <div className="grid grid-cols-3 gap-x-3 gap-y-2">
       {specs.map((spec) =>
         spec.kind === 'bool' ? (
-          <label key={spec.key} className="flex items-center gap-2 pt-5 text-zinc-300">
-            <input type="checkbox" className="accent-orange-500" checked={value[spec.key] === true} onChange={(event) => set(spec.key, event.target.checked)} />
+          <label key={spec.key} className="flex items-center gap-2 pt-5 text-secondary-foreground">
+            <input type="checkbox" className="accent-midground" checked={value[spec.key] === true} onChange={(event) => set(spec.key, event.target.checked)} />
             {spec.label}
           </label>
         ) : (
@@ -206,12 +206,12 @@ export const ConfigPage = () => {
       {!exists && <div className="mb-3"><Notice tone="info">File belum ada. Menyimpan akan membuatnya.</Notice></div>}
       {parseError && <div className="mb-3"><Notice tone="error">YAML error: {parseError}</Notice></div>}
       {dirty && <div className="mb-3"><Badge tone="warn">belum disimpan</Badge></div>}
-      <p className="mb-3 text-[11px] text-zinc-600">Komentar di YAML hilang saat diedit lewat tab Visual. Backup otomatis disimpan sebagai config.yml.bak.</p>
+      <p className="mb-3 text-[11px] text-dim">Komentar di YAML hilang saat diedit lewat tab Visual. Backup otomatis disimpan sebagai config.yml.bak.</p>
       <Tabs
         tabs={[
           { id: 'visual', label: 'Visual' },
           { id: 'yaml', label: 'YAML mentah' },
-          { id: 'files', label: 'File ~/.cloudflared' }
+          { id: 'files', label: 'Folder cloudflared' }
         ]}
         value={tab}
         onChange={setTab}
@@ -224,19 +224,19 @@ export const ConfigPage = () => {
       {tab === 'yaml' && (
         <textarea
           spellCheck={false}
-          className="selectable h-[560px] w-full resize-none rounded-md border border-zinc-800 bg-black p-3 font-mono text-xs text-zinc-200 outline-none focus:border-brand/70"
+          className="selectable h-[560px] w-full resize-none rounded-md border border-border bg-surface p-3 font-mono text-xs text-foreground outline-none focus:border-ring"
           value={raw}
           onChange={(event) => setRaw(event.target.value)}
         />
       )}
       {tab === 'files' && (
         <Card>
-          <div className="space-y-1">
+          <div>
             {files.map((file) => (
-              <div key={file.path} className="flex items-center justify-between rounded-md border border-zinc-900 px-3 py-2">
-                <span className="font-mono text-xs text-zinc-300">{file.name}</span>
+              <div key={file.path} className="flex items-center justify-between border-t border-border/60 py-2.5 first:border-t-0">
+                <span className="font-mono text-xs text-secondary-foreground">{file.name}</span>
                 <div className="flex items-center gap-2">
-                  <span className="text-xs text-zinc-600">{file.size} B</span>
+                  <span className="text-xs text-dim">{file.size} B</span>
                   <Button small onClick={() => api.reveal(file.path)}>
                     Tampilkan di Finder
                   </Button>
@@ -262,10 +262,10 @@ export const ConfigPage = () => {
         <div className="space-y-4">
           <Card title="Global">
             <KeyEditor specs={globalKeys} value={doc} onChange={update} />
-            <label className="mt-3 flex items-center gap-2 text-zinc-300">
+            <label className="mt-3 flex items-center gap-2 text-secondary-foreground">
               <input
                 type="checkbox"
-                className="accent-orange-500"
+                className="accent-midground"
                 checked={warpEnabled}
                 onChange={(event) => {
                   const next = { ...doc }
@@ -303,8 +303,8 @@ export const ConfigPage = () => {
                 }
                 const ruleOrigin = (rule.originRequest && typeof rule.originRequest === 'object' ? rule.originRequest : {}) as Obj
                 return (
-                  <div key={index} className="rounded-md border border-zinc-800 p-3">
-                    <div className="grid grid-cols-[1fr_1fr_1.2fr_auto] items-end gap-2">
+                  <div key={index} className="border-t border-border/60 py-3 first:border-t-0">
+                    <div className="grid grid-cols-[1fr_1fr_1.2fr_auto] items-end gap-2 [&_button]:h-[34px]">
                       <Field label="Hostname">
                         <input className={inputClass} value={String(rule.hostname ?? '')} placeholder="app.example.com atau *.example.com" onChange={(event) => patch('hostname', event.target.value)} />
                       </Field>
@@ -330,7 +330,7 @@ export const ConfigPage = () => {
                       </div>
                     </div>
                     {expanded === index && (
-                      <div className="mt-3 border-t border-zinc-900 pt-3">
+                      <div className="mt-3 border-t border-border/60 pt-3">
                         <KeyEditor
                           specs={originKeys}
                           value={ruleOrigin}

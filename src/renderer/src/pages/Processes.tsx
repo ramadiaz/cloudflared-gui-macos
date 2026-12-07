@@ -49,16 +49,16 @@ export const ProcessesPage = () => {
               <button
                 key={info.id}
                 onClick={() => setSelectedProc(info.id)}
-                className={`block w-full rounded-lg border p-3 text-left transition-colors ${
-                  current?.info.id === info.id ? 'border-brand/60 bg-brand-soft' : 'border-zinc-800 bg-zinc-950 hover:bg-zinc-900'
+                className={`block w-full rounded-md p-3 text-left transition-colors ${
+                  current?.info.id === info.id ? 'bg-secondary' : 'bg-card hover:bg-muted'
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <span className="truncate font-medium text-zinc-100">{info.label}</span>
+                  <span className="truncate font-medium text-foreground">{info.label}</span>
                   <Badge tone={info.running ? 'ok' : info.code === 0 ? 'neutral' : 'error'}>{info.running ? 'jalan' : `exit ${info.code}`}</Badge>
                 </div>
-                <div className="mt-1 truncate font-mono text-[11px] text-zinc-500">{formatCommand(info.args, info.command)}</div>
-                <div className="mt-1 text-[11px] text-zinc-600">{info.running ? `berjalan ${formatDuration(info.startedAt)}` : 'selesai'}</div>
+                <div className="mt-1 truncate font-mono text-[11px] text-muted-foreground">{formatCommand(info.args, info.command)}</div>
+                <div className="mt-1 text-[11px] text-dim">{info.running ? `berjalan ${formatDuration(info.startedAt)}` : 'selesai'}</div>
               </button>
             ))}
           </div>
@@ -87,8 +87,8 @@ export const ProcessesPage = () => {
             >
               <div className="mb-3 flex items-center gap-3">
                 <input className={inputClass} placeholder="Filter output..." value={filter} onChange={(event) => setFilter(event.target.value)} />
-                <label className="flex items-center gap-2 whitespace-nowrap text-zinc-400">
-                  <input type="checkbox" className="accent-orange-500" checked={follow} onChange={(event) => setFollow(event.target.checked)} />
+                <label className="flex items-center gap-2 whitespace-nowrap text-muted-foreground">
+                  <input type="checkbox" className="accent-midground" checked={follow} onChange={(event) => setFollow(event.target.checked)} />
                   Ikuti
                 </label>
               </div>
