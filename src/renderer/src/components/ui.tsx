@@ -50,6 +50,16 @@ export const Badge = ({ tone = 'neutral', children }: { tone?: 'ok' | 'warn' | '
   return <span className={`inline-flex items-center gap-1 rounded-[3px] px-1.5 py-0.5 text-[0.6875rem] font-medium ${tones[tone]}`}>{children}</span>
 }
 
+export const Banner = ({ art, title, description, tint = '#9fb0cf' }: { art: 'top' | 'bottom' | 'moon' | 'phases' | 'face' | 'rock'; title: string; description: string; tint?: string }) => (
+  <section className="tile relative mb-6 flex min-h-28 flex-col justify-center overflow-hidden px-5 py-4" style={{ ['--tile-tint' as string]: tint }}>
+    <div className={`banner-art art-banner-${art}`} />
+    <div className="relative max-w-lg">
+      <h1 className="text-xl font-semibold tracking-tight text-foreground">{title}</h1>
+      <p className="mt-1 text-[0.8125rem] text-[var(--ui-text-secondary)]">{description}</p>
+    </div>
+  </section>
+)
+
 export const PageHeader = ({ subtitle, actions }: { subtitle?: string; actions?: ReactNode }) =>
   subtitle || actions ? (
     <div className="mb-6 flex min-h-7 items-center justify-between gap-4">

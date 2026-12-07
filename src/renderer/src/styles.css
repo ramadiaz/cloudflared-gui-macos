@@ -8,8 +8,17 @@
   src: url('./assets/fonts/JetBrainsMono-Regular.woff2') format('woff2');
 }
 
+@font-face {
+  font-family: 'Pantheon Selene';
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+  src: url('./assets/fonts/PantheonSelene-400.woff2') format('woff2');
+}
+
 @theme {
   --font-sans: 'Segoe WPC', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', system-ui, sans-serif;
+  --font-display: 'Pantheon Selene', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', 'SF Mono', ui-monospace, Menlo, Monaco, Consolas, monospace;
 
   --color-background: var(--ui-bg-chrome);
@@ -243,3 +252,68 @@ button.tile:hover,
     linear-gradient(120deg, color-mix(in srgb, var(--tile-tint) 30%, transparent), transparent 75%),
     var(--ui-bg-editor);
 }
+
+.wordmark {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  background: linear-gradient(180deg, #eff2f8 0%, #dfe6f2 45%, #aab5c9 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.art-top {
+  height: 104px;
+  background: url('./assets/art/selene-top.png') center top / 140px auto no-repeat;
+  image-rendering: pixelated;
+  opacity: 0.9;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 70%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 70%, transparent);
+  pointer-events: none;
+}
+
+.art-bottom {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 110px;
+  background: url('./assets/art/selene-bottom.png') center bottom / 150px auto no-repeat;
+  image-rendering: pixelated;
+  opacity: 0.55;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 50%);
+  mask-image: linear-gradient(to bottom, transparent, #000 50%);
+  pointer-events: none;
+}
+
+.art-hero {
+  background: url('./assets/art/selene-hero.png') center bottom / contain no-repeat;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.banner-art {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 16rem;
+  background-repeat: no-repeat;
+  background-position: right 1.25rem center;
+  background-size: auto 88%;
+  image-rendering: pixelated;
+  opacity: 0.8;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 30%);
+  mask-image: linear-gradient(to right, transparent, #000 30%);
+}
+
+.banner-art-flip {
+  transform: scaleX(-1);
+  inset: 0 auto 0 0;
+}
+
+.art-banner-top { background-image: url('./assets/art/selene-top.png'); }
+.art-banner-bottom { background-image: url('./assets/art/selene-bottom.png'); }
+.art-banner-moon { background-image: url('./assets/art/selene-moon.png'); }
+.art-banner-phases { background-image: url('./assets/art/selene-phases.png'); background-size: auto 60%; }
+.art-banner-face { background-image: url('./assets/art/selene-face.png'); }
+.art-banner-rock { background-image: url('./assets/art/selene-rock.png'); }

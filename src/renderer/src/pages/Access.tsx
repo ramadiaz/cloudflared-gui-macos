@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { IconPlayerPlay as Play } from '@tabler/icons-react'
 import { useApp, useExec } from '../lib/app'
-import { Button, Card, CommandPreview, Field, inputClass, Notice, PageHeader, ResultView, Tabs } from '../components/ui'
+import { Button, Card, CommandPreview, Field, inputClass, Notice, PageHeader, ResultView, Tabs, Banner } from '../components/ui'
 
 const Section = ({ children }: { children: React.ReactNode }) => <div className="space-y-3">{children}</div>
 
@@ -203,6 +203,7 @@ export const AccessPage = () => {
   const [tab, setTab] = useState<'login' | 'token' | 'curl' | 'forward' | 'ssh'>('login')
   return (
     <div>
+      <Banner art="bottom" title="Access" description="Zero Trust Access helpers, tokens and SSH." tint="#cf806d" />
       <PageHeader  />
       <Tabs
         tabs={[

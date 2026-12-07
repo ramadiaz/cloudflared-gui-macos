@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { IconDownload as Download, IconLogin as LogIn, IconRefresh as RefreshCw, IconStethoscope as Stethoscope } from '@tabler/icons-react'
 import { api } from '../lib/api'
 import { useApp, useExec } from '../lib/app'
-import { Badge, Button, Card, CommandPreview, ConfirmButton, Field, inputClass, Notice, PageHeader, PathInput, ResultView, ListRow } from '../components/ui'
+import { Badge, Button, Card, CommandPreview, ConfirmButton, Field, inputClass, Notice, PageHeader, PathInput, ResultView, ListRow, Banner } from '../components/ui'
 
 const Row = ({ label, value }: { label: string; value: React.ReactNode }) => (
   <ListRow title={label} action={<span className="selectable min-w-0 truncate font-mono text-xs text-secondary-foreground">{value}</span>} />
@@ -38,6 +38,7 @@ export const SystemPage = () => {
 
   return (
     <div>
+      <Banner art="bottom" title="System" description="Binary, version, updates and environment." tint="#9fb0cf" />
       <PageHeader />
       <div>
         <Card title="Installation">

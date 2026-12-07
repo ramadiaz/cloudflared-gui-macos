@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { IconPlayerPlay as Play } from '@tabler/icons-react'
 import { useApp } from '../lib/app'
 import { buildFlags, emptyValues, missingRequired, originFlags, runFlags, text, list, tunnelFlags, type FieldValues } from '../lib/fields'
-import { Button, Card, CommandPreview, FlagForm, ListRow, NeedLogin, Notice, PageHeader, Tabs, TunnelSelect, inputClass } from '../components/ui'
+import { Button, Card, CommandPreview, FlagForm, ListRow, NeedLogin, Notice, PageHeader, Tabs, TunnelSelect, inputClass, Banner } from '../components/ui'
 
 type Mode = 'named' | 'token' | 'quick'
 
@@ -51,6 +51,7 @@ export const RunPage = () => {
 
   return (
     <div>
+      <Banner art="moon" title="Run" description="Start cloudflared with any flag, as a one-off process." tint="#cf806d" />
       <PageHeader  />
       <NeedLogin />
       <Tabs

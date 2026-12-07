@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { IconPlus as Plus, IconRefresh as RefreshCw, IconSearch as Search, IconTrash as Trash2 } from '@tabler/icons-react'
 import { useApp, useExec } from '../lib/app'
 import { formatTime } from '../lib/format'
-import { Badge, Button, Card, CommandPreview, ConfirmButton, EmptyState, Field, inputClass, Modal, NeedLogin, Notice, PageHeader, ResultView, Tabs, TunnelSelect, inputBase, ListRow } from '../components/ui'
+import { Badge, Button, Card, CommandPreview, ConfirmButton, EmptyState, Field, inputClass, Modal, NeedLogin, Notice, PageHeader, ResultView, Tabs, TunnelSelect, inputBase, ListRow, Banner } from '../components/ui'
 
 interface IpRoute {
   id?: string
@@ -415,6 +415,7 @@ export const RoutesPage = () => {
   const [tab, setTab] = useState<'ip' | 'vnet'>('ip')
   return (
     <div>
+      <Banner art="rock" title="Routes & VNet" description="DNS routes, IP routes and virtual networks." tint="#55a583" />
       <PageHeader  />
       <NeedLogin />
       <Tabs

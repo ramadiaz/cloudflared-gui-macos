@@ -4,7 +4,7 @@ import type { FileEntry } from '../../../shared/types'
 import { api } from '../lib/api'
 import { useApp } from '../lib/app'
 import { formatBytes, formatTime, parseMetrics } from '../lib/format'
-import { Badge, Button, Card, EmptyState, Field, inputClass, LogView, Notice, PageHeader, Tabs, TunnelSelect, inputBase } from '../components/ui'
+import { Badge, Button, Card, EmptyState, Field, inputClass, LogView, Notice, PageHeader, Tabs, TunnelSelect, inputBase, Banner } from '../components/ui'
 
 const FileLogs = () => {
   const [files, setFiles] = useState<FileEntry[]>([])
@@ -238,6 +238,7 @@ export const LogsPage = () => {
   const [tab, setTab] = useState<'files' | 'tail' | 'metrics'>('files')
   return (
     <div>
+      <Banner art="phases" title="Logs & Metrics" description="Service logs and the local metrics endpoint." tint="#5b86d6" />
       <PageHeader  />
       <Tabs
         tabs={[

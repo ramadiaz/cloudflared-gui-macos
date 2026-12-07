@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { IconPlayerPlay as Play, IconRefresh as RefreshCw, IconDeviceFloppy as Save, IconSquare as Square } from '@tabler/icons-react'
 import { api } from '../lib/api'
 import { useApp, useExec } from '../lib/app'
-import { Badge, Button, Card, CommandPreview, ConfirmButton, Field, inputClass, LogView, Notice, PageHeader, ResultView, inputBase, ListRow } from '../components/ui'
+import { Badge, Button, Card, CommandPreview, ConfirmButton, Field, inputClass, LogView, Notice, PageHeader, ResultView, inputBase, ListRow, Banner } from '../components/ui'
 
 export const ServicePage = () => {
   const { service, reloadService, info, notify, tunnels, exec } = useApp()
@@ -57,6 +57,7 @@ export const ServicePage = () => {
 
   return (
     <div>
+      <Banner art="top" title="Service" description="Install and control the launchd service." tint="#55a583" />
       <PageHeader
         subtitle={info?.plistPath}
         actions={

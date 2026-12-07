@@ -44,7 +44,14 @@ export const App = () => {
     <div className="flex h-full flex-col">
       <div className="flex min-h-0 flex-1">
       <aside className="drag flex w-[14.8125rem] shrink-0 flex-col bg-[var(--ui-bg-sidebar)] pt-12">
-        <nav className="no-drag flex min-h-0 flex-1 flex-col gap-0.5 overflow-auto px-2.5 pb-3">
+        <div className="no-drag px-5 pb-1 pt-1">
+          <div className="wordmark text-2xl leading-none">Cloudflared</div>
+          <div className="mt-2 text-xs text-muted-foreground">Tunnel manager</div>
+        </div>
+        <div className="art-top mb-3 shrink-0" />
+        <div className="relative min-h-0 flex-1">
+          <div className="art-bottom" />
+          <nav className="no-drag relative z-10 flex h-full flex-col gap-0.5 overflow-auto px-2.5 pb-3">
           {groups.map((group, index) => (
             <div key={index} className={`flex flex-col gap-0.5 ${index > 0 ? 'mt-2.5' : ''}`}>
               {group.map(({ id, label, icon: Icon }) => (
@@ -62,7 +69,8 @@ export const App = () => {
               ))}
             </div>
           ))}
-        </nav>
+          </nav>
+        </div>
       </aside>
       <main className="flex min-w-0 flex-1 flex-col">
         <div className="drag flex h-12 shrink-0 items-center gap-2 px-[clamp(1.25rem,4vw,4rem)] text-xs">

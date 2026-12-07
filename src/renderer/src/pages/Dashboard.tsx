@@ -75,8 +75,9 @@ export const Dashboard = () => {
         </div>
       )}
 
-      <section className="tile tile-hero relative flex min-h-44 flex-col justify-between p-5" style={{ ['--tile-tint' as string]: serviceRunning ? '#55a583' : '#cf806d' }}>
-        <div>
+      <section className="tile tile-hero relative flex min-h-44 flex-col justify-between overflow-hidden p-5" style={{ ['--tile-tint' as string]: serviceRunning ? '#55a583' : '#cf806d' }}>
+        <div className="art-hero pointer-events-none absolute inset-y-0 right-0 w-72 opacity-70" />
+        <div className="relative">
           <div className="text-xs text-[var(--ui-text-secondary)]">cloudflared + launchd</div>
           <div className="mt-3 text-3xl font-semibold tracking-tight text-foreground">{serviceRunning ? 'Tunnel service is running' : service?.installed ? 'Tunnel service is stopped' : 'No tunnel service installed'}</div>
           <p className="mt-2 max-w-xl text-[0.8125rem] text-[var(--ui-text-secondary)]">
@@ -85,7 +86,7 @@ export const Dashboard = () => {
               : 'Start the service to keep your tunnels connected in the background, or run one from the Tunnels page.'}
           </p>
         </div>
-        <div className="mt-6 flex items-center justify-between gap-4">
+        <div className="relative mt-6 flex items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-1.5">
             {info?.version && <Chip>{`v${info.version.replace('cloudflared version ', '').split(' ')[0]}`}</Chip>}
             {service?.pid && <Chip>{`PID ${service.pid}`}</Chip>}

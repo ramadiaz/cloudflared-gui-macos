@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { IconPlayerPlay as Play, IconSquare as Square, IconTrash as Trash2 } from '@tabler/icons-react'
 import { useApp } from '../lib/app'
 import { formatCommand, formatDuration, splitArgs } from '../lib/format'
-import { Badge, Button, Card, CopyButton, EmptyState, inputClass, LogView, PageHeader } from '../components/ui'
+import { Badge, Button, Card, CopyButton, EmptyState, inputClass, LogView, PageHeader, Banner } from '../components/ui'
 
 export const ProcessesPage = () => {
   const { procs, selectedProc, setSelectedProc, stopProc, removeProc, startProc } = useApp()
@@ -19,6 +19,7 @@ export const ProcessesPage = () => {
 
   return (
     <div>
+      <Banner art="phases" title="Processes" description="Processes started from this app, with live output." tint="#55a583" />
       <PageHeader  />
       <div className="mb-4 flex gap-2">
         <input

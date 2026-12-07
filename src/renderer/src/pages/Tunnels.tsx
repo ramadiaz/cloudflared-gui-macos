@@ -4,7 +4,7 @@ import type { Tunnel, TunnelInfo } from '../../../shared/types'
 import { api } from '../lib/api'
 import { useApp, useExec } from '../lib/app'
 import { formatTime, mask } from '../lib/format'
-import { Badge, Button, Menu, CommandPreview, CopyButton, DataTable, EmptyState, Field, inputClass, Modal, NeedLogin, Notice, PageHeader, PathInput, ResultView, inputBase } from '../components/ui'
+import { Badge, Button, Menu, CommandPreview, CopyButton, DataTable, EmptyState, Field, inputClass, Modal, NeedLogin, Notice, PageHeader, PathInput, ResultView, inputBase, Banner } from '../components/ui'
 
 type ModalState = { kind: 'create' } | { kind: 'info' | 'token' | 'delete' | 'cleanup' | 'route'; tunnel: Tunnel } | null
 
@@ -295,6 +295,7 @@ export const TunnelsPage = () => {
 
   return (
     <div>
+      <Banner art="top" title="Tunnels" description="Create, run and inspect your Cloudflare tunnels." tint="#5b86d6" />
       <PageHeader
         
         actions={

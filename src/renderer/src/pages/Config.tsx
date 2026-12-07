@@ -3,7 +3,7 @@ import { IconArrowDown as ArrowDown, IconArrowUp as ArrowUp, IconCheck as Check,
 import YAML from 'yaml'
 import { api } from '../lib/api'
 import { useApp, useExec } from '../lib/app'
-import { Badge, Button, Card, Field, inputClass, ListRow, Notice, PageHeader, ResultView, Tabs } from '../components/ui'
+import { Badge, Button, Card, Field, inputClass, ListRow, Notice, PageHeader, ResultView, Tabs, Banner } from '../components/ui'
 
 type Obj = Record<string, unknown>
 
@@ -191,6 +191,7 @@ export const ConfigPage = () => {
 
   return (
     <div>
+      <Banner art="face" title="Config & Ingress" description="Edit config.yml and the ingress rules for your hostnames." tint="#5b86d6" />
       <PageHeader
         subtitle={path}
         actions={
