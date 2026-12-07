@@ -10,7 +10,6 @@
 
 <p align="center">
   <a href="https://github.com/ramadiaz/cloudflared-gui-macos/releases/latest"><img src="https://img.shields.io/github/v/release/ramadiaz/cloudflared-gui-macos?style=flat-square&color=5b86d6&logo=github" alt="Release" /></a>
-  <a href="https://github.com/ramadiaz/cloudflared-gui-macos/releases"><img src="https://img.shields.io/github/downloads/ramadiaz/cloudflared-gui-macos/total?style=flat-square&color=55a583&logo=github" alt="Downloads" /></a>
   <a href="https://www.apple.com/macos/"><img src="https://img.shields.io/badge/macOS-Apple_Silicon-000000?style=flat-square&logo=apple&logoColor=white" alt="macOS" /></a>
   <a href="https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/"><img src="https://img.shields.io/badge/cloudflared-2026.10-F38020?style=flat-square&logo=cloudflare&logoColor=white" alt="cloudflared" /></a>
   <a href="https://nodejs.org/"><img src="https://img.shields.io/badge/Node.js-24-5FA04E?style=flat-square&logo=nodedotjs&logoColor=white" alt="Node.js" /></a>
