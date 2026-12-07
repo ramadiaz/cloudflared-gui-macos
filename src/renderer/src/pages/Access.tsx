@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Play } from 'lucide-react'
+import { IconPlayerPlay as Play } from '@tabler/icons-react'
 import { useApp, useExec } from '../lib/app'
 import { Button, Card, CommandPreview, Field, inputClass, Notice, PageHeader, ResultView, Tabs } from '../components/ui'
 
@@ -15,23 +15,23 @@ const LoginTab = () => {
   const args = ['access', 'login', ...(quiet ? ['-q'] : []), ...(noVerbose ? ['--no-verbose'] : []), ...(autoClose ? ['--auto-close'] : []), ...(app ? ['--app', app] : []), url || 'URL']
   return (
     <Section>
-      <Field label="URL aplikasi Access">
+      <Field label="Access app URL">
         <input className={inputClass} value={url} onChange={(event) => setUrl(event.target.value)} placeholder="https://internal.example.com" />
       </Field>
-      <Field label="--app (opsional)">
+      <Field label="--app (optional)">
         <input className={inputClass} value={app} onChange={(event) => setApp(event.target.value)} />
       </Field>
       {[
-        ['Jangan cetak JWT (-q)', quiet, setQuiet],
-        ['Hanya cetak JWT (--no-verbose)', noVerbose, setNoVerbose],
-        ['Tutup halaman auth otomatis (--auto-close)', autoClose, setAutoClose]
+        ['Quiet mode (-q)', quiet, setQuiet],
+        ['Print JWT only (--no-verbose)', noVerbose, setNoVerbose],
+        ['Close auth page automatically (--auto-close)', autoClose, setAutoClose]
       ].map(([label, value, setter]) => (
         <label key={label as string} className="flex items-center gap-2 text-secondary-foreground">
-          <input type="checkbox" className="accent-midground" checked={value as boolean} onChange={(event) => (setter as (value: boolean) => void)(event.target.checked)} />
+          <input type="checkbox"  checked={value as boolean} onChange={(event) => (setter as (value: boolean) => void)(event.target.checked)} />
           {label as string}
         </label>
       ))}
-      <Notice tone="info">Browser akan terbuka untuk autentikasi. Tunggu sampai selesai.</Notice>
+      <Notice tone="info">A browser opens for authentication. Wait until it finishes.</Notice>
       <CommandPreview args={args} />
       <Button variant="primary" busy={busy} disabled={!url} onClick={() => execute(args, { timeoutMs: 300_000 })}>
         Login
@@ -48,15 +48,15 @@ const TokenTab = () => {
   const args = ['access', 'token', ...(app ? ['--app', app] : []), url || 'URL']
   return (
     <Section>
-      <Field label="URL aplikasi Access">
+      <Field label="Access app URL">
         <input className={inputClass} value={url} onChange={(event) => setUrl(event.target.value)} />
       </Field>
-      <Field label="--app (opsional)">
+      <Field label="--app (optional)">
         <input className={inputClass} value={app} onChange={(event) => setApp(event.target.value)} />
       </Field>
       <CommandPreview args={args} />
       <Button variant="primary" busy={busy} disabled={!url} onClick={() => execute(args)}>
-        Ambil token
+        Get token
       </Button>
       <ResultView result={result} />
     </Section>
@@ -75,16 +75,16 @@ const CurlTab = () => {
       <Field label="URL">
         <input className={inputClass} value={url} onChange={(event) => setUrl(event.target.value)} />
       </Field>
-      <Field label="Argumen curl tambahan" hint="Dipisah spasi, mis. -X POST -H 'A: b' tidak mendukung quote. Gunakan Terminal untuk kasus rumit.">
+      <Field label="Extra curl arguments" hint="Separated by spaces, e.g. -X POST. Quotes are not supported. Use a terminal for complex cases.">
         <input className={inputClass} value={extra} onChange={(event) => setExtra(event.target.value)} placeholder="-i -s" />
       </Field>
-      <label className="flex items-center gap-2 text-secondary-foreground">
-        <input type="checkbox" className="accent-midground" checked={allow} onChange={(event) => setAllow(event.target.checked)} />
+      <label className="flex cursor-pointer flex-row-reverse items-center justify-between gap-4 py-2 text-[0.8125rem] text-foreground">
+        <input type="checkbox"  checked={allow} onChange={(event) => setAllow(event.target.checked)} />
         --allow-request (-ar)
       </label>
       <CommandPreview args={args} />
       <Button variant="primary" busy={busy} disabled={!url} onClick={() => execute(args, { timeoutMs: 120_000 })}>
-        Jalankan curl
+        Run curl
       </Button>
       <ResultView result={result} />
     </Section>
@@ -133,13 +133,13 @@ const ForwardTab = () => {
         ))}
       </div>
       <div className="grid grid-cols-2 gap-3">
-        <Field label="Hostname aplikasi (-T)">
+        <Field label="App hostname (-T)">
           <input className={inputClass} value={hostname} onChange={(event) => setHostname(event.target.value)} placeholder="ssh.example.com" />
         </Field>
-        <Field label="Listener lokal (-L)">
+        <Field label="Local listener (-L)">
           <input className={inputClass} value={listener} onChange={(event) => setListener(event.target.value)} />
         </Field>
-        <Field label="Destination (opsional)" hint="Alamat server tujuan di balik tunnel">
+        <Field label="Destination (optional)" hint="Destination server address behind the tunnel">
           <input className={inputClass} value={destination} onChange={(event) => setDestination(event.target.value)} />
         </Field>
         <Field label="Log level">
@@ -158,12 +158,12 @@ const ForwardTab = () => {
           <input className={inputClass} type="password" value={tokenSecret} onChange={(event) => setTokenSecret(event.target.value)} />
         </Field>
       </div>
-      <Field label="Header tambahan (-H), satu per baris">
+      <Field label="Extra headers (-H), one per line">
         <textarea rows={2} className={inputClass} value={headers} onChange={(event) => setHeaders(event.target.value)} />
       </Field>
       <CommandPreview args={args.map((arg, index) => (args[index - 1] === '--service-token-secret' ? '***' : arg))} />
       <Button variant="primary" disabled={!hostname} onClick={() => startProc({ args, label: `access ${kind} ${hostname}` })}>
-        <Play size={13} /> Mulai forward
+        <Play size={13} /> Start forward
       </Button>
     </Section>
   )
@@ -181,16 +181,16 @@ const SshTab = () => {
       <Field label="Hostname">
         <input className={inputClass} value={hostname} onChange={(event) => setHostname(event.target.value)} />
       </Field>
-      <label className="flex items-center gap-2 text-secondary-foreground">
-        <input type="checkbox" className="accent-midground" checked={short} onChange={(event) => setShort(event.target.checked)} />
+      <label className="flex cursor-pointer flex-row-reverse items-center justify-between gap-4 py-2 text-[0.8125rem] text-foreground">
+        <input type="checkbox"  checked={short} onChange={(event) => setShort(event.target.checked)} />
         Short-lived certificate
       </label>
       <div className="flex gap-2">
         <Button busy={config.busy} disabled={!hostname} onClick={() => config.execute(configArgs)}>
-          Buat contoh ssh-config
+          Generate ssh-config example
         </Button>
         <Button busy={gen.busy} disabled={!hostname} onClick={() => gen.execute(genArgs)}>
-          ssh-gen (sertifikat pendek)
+          ssh-gen (short-lived certificate)
         </Button>
       </div>
       <ResultView result={config.result} />
@@ -203,7 +203,7 @@ export const AccessPage = () => {
   const [tab, setTab] = useState<'login' | 'token' | 'curl' | 'forward' | 'ssh'>('login')
   return (
     <div>
-      <PageHeader title="Access" subtitle="cloudflared access login / token / curl / tcp / ssh / rdp / smb / ssh-config / ssh-gen" />
+      <PageHeader  />
       <Tabs
         tabs={[
           { id: 'login', label: 'Login' },

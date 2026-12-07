@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Plus, RefreshCw, Search, Trash2 } from 'lucide-react'
+import { IconPlus as Plus, IconRefresh as RefreshCw, IconSearch as Search, IconTrash as Trash2 } from '@tabler/icons-react'
 import { useApp, useExec } from '../lib/app'
 import { formatTime } from '../lib/format'
-import { Badge, Button, Card, CommandPreview, ConfirmButton, EmptyState, Field, inputClass, Modal, NeedLogin, Notice, PageHeader, ResultView, Tabs, TunnelSelect, inputBase } from '../components/ui'
+import { Badge, Button, Card, CommandPreview, ConfirmButton, EmptyState, Field, inputClass, Modal, NeedLogin, Notice, PageHeader, ResultView, Tabs, TunnelSelect, inputBase, ListRow } from '../components/ui'
 
 interface IpRoute {
   id?: string
@@ -94,13 +94,13 @@ const IpRoutes = () => {
             ))}
           </select>
         </Field>
-        <Field label="Komentar">
+        <Field label="Comment">
           <input className={inputClass} value={note} onChange={(event) => setNote(event.target.value)} />
         </Field>
         <CommandPreview args={args} />
         <ResultView result={result} />
         <div className="flex justify-end gap-2">
-          <Button onClick={() => setAdding(false)}>Tutup</Button>
+          <Button onClick={() => setAdding(false)}>Close</Button>
           <Button
             variant="primary"
             busy={busy}
@@ -108,12 +108,12 @@ const IpRoutes = () => {
             onClick={async () => {
               const outcome = await execute(args)
               if (outcome.code === 0) {
-                notify('Route ditambahkan', 'ok')
+                notify('Route added', 'ok')
                 load()
               }
             }}
           >
-            Tambah
+            Add
           </Button>
         </div>
       </div>
@@ -121,13 +121,13 @@ const IpRoutes = () => {
   }
 
   return (
-    <div className="space-y-4">
+    <div>
       <Card
         title="Filter"
         actions={
           <>
             <Button small onClick={load}>
-              <RefreshCw size={12} /> Muat
+              <RefreshCw size={12} /> Load
             </Button>
             <Button small variant="primary" onClick={() => setAdding(true)}>
               <Plus size={12} /> Route
@@ -135,50 +135,40 @@ const IpRoutes = () => {
           </>
         }
       >
-        <div className="grid grid-cols-3 gap-3">
-          <Field label="Tunnel">
-            <select className={inputClass} value={tunnelFilter} onChange={(event) => setTunnelFilter(event.target.value)}>
-              <option value="">(semua)</option>
+        <div>
+          <ListRow title="Tunnel" action={<select className={inputClass} value={tunnelFilter} onChange={(event) => setTunnelFilter(event.target.value)}>
+              <option value="">(all)</option>
               {tunnels.map((tunnel) => (
                 <option key={tunnel.id} value={tunnel.id}>
                   {tunnel.name}
                 </option>
               ))}
-            </select>
-          </Field>
-          <Field label="Virtual network">
-            <select className={inputClass} value={vnetFilter} onChange={(event) => setVnetFilter(event.target.value)}>
-              <option value="">(semua)</option>
+            </select>} />
+          <ListRow title="Virtual network" action={<select className={inputClass} value={vnetFilter} onChange={(event) => setVnetFilter(event.target.value)}>
+              <option value="">(all)</option>
               {vnets.map((item) => (
                 <option key={item.id} value={item.id}>
                   {item.name}
                 </option>
               ))}
-            </select>
-          </Field>
-          <Field label="Komentar sama dengan">
-            <input className={inputClass} value={comment} onChange={(event) => setComment(event.target.value)} />
-          </Field>
-          <Field label="Network subset dari">
-            <input className={inputClass} value={subset} onChange={(event) => setSubset(event.target.value)} placeholder="10.0.0.0/8" />
-          </Field>
-          <Field label="Network superset dari">
-            <input className={inputClass} value={superset} onChange={(event) => setSuperset(event.target.value)} placeholder="10.0.1.0/24" />
-          </Field>
-          <label className="flex items-center gap-2 pt-5 text-secondary-foreground">
-            <input type="checkbox" className="accent-midground" checked={deleted} onChange={(event) => setDeleted(event.target.checked)} />
-            Hanya yang sudah dihapus
+            </select>} />
+          <ListRow title="Comment equals" action={<input className={inputClass} value={comment} onChange={(event) => setComment(event.target.value)} />} />
+          <ListRow title="Network subset of" action={<input className={inputClass} value={subset} onChange={(event) => setSubset(event.target.value)} placeholder="10.0.0.0/8" />} />
+          <ListRow title="Network superset of" action={<input className={inputClass} value={superset} onChange={(event) => setSuperset(event.target.value)} placeholder="10.0.1.0/24" />} />
+          <label className="flex cursor-pointer flex-row-reverse items-center justify-between gap-4 py-2 text-[0.8125rem] text-foreground">
+            <input type="checkbox"  checked={deleted} onChange={(event) => setDeleted(event.target.checked)} />
+            Deleted only
           </label>
         </div>
       </Card>
       {error && <Notice tone="error">{error}</Notice>}
       <Card title={`Routing table (${routes.length})`}>
         {routes.length === 0 ? (
-          <EmptyState>Belum ada IP route</EmptyState>
+          <EmptyState>No IP routes yet</EmptyState>
         ) : (
           <div>
             {routes.map((route, index) => (
-              <div key={route.id ?? index} className="flex items-center justify-between border-t border-border/60 py-2.5 first:border-t-0">
+              <div key={route.id ?? index} className="flex items-center justify-between py-2">
                 <div>
                   <div className="flex items-center gap-2">
                     <code className="font-mono text-foreground">{route.network}</code>
@@ -187,7 +177,7 @@ const IpRoutes = () => {
                     {route.virtual_network_id && <Badge>{vnets.find((item) => item.id === route.virtual_network_id)?.name ?? 'vnet'}</Badge>}
                   </div>
                   <div className="text-[11px] text-dim">
-                    {route.comment || '(tanpa komentar)'}
+                    {route.comment || '(no comment)'}
                     {route.created_at && ` · ${formatTime(route.created_at)}`}
                   </div>
                 </div>
@@ -195,15 +185,15 @@ const IpRoutes = () => {
                   <ConfirmButton
                     small
                     label={<Trash2 size={12} />}
-                    title="Hapus route"
+                    title="Delete route"
                     message={
                       <>
-                        Hapus route <b>{route.network}</b>? Network ini tidak lagi bisa dijangkau lewat WARP.
+                        Delete route <b>{route.network}</b>? This network will no longer be reachable through WARP.
                       </>
                     }
                     onConfirm={async () => {
                       const result = await exec(['tunnel', 'route', 'ip', 'delete', ...(route.virtual_network_id ? ['--vnet', route.virtual_network_id] : []), route.id ?? route.network])
-                      notify(result.code === 0 ? 'Route dihapus' : result.stderr || result.stdout, result.code === 0 ? 'ok' : 'error')
+                      notify(result.code === 0 ? 'Route deleted' : result.stderr || result.stdout, result.code === 0 ? 'ok' : 'error')
                       load()
                     }}
                   />
@@ -213,7 +203,7 @@ const IpRoutes = () => {
           </div>
         )}
       </Card>
-      <Card title="Cek route untuk sebuah IP">
+      <Card title="Check route for an IP">
         <div className="flex gap-2">
           <input className={inputClass} value={ip} onChange={(event) => setIp(event.target.value)} placeholder="10.0.0.5" />
           <select className={`${inputBase} w-56`} value={checkVnet} onChange={(event) => setCheckVnet(event.target.value)}>
@@ -225,7 +215,7 @@ const IpRoutes = () => {
             ))}
           </select>
           <Button busy={check.busy} disabled={!ip} onClick={() => check.execute(['tunnel', 'route', 'ip', 'get', ...(checkVnet ? ['--vnet', checkVnet] : []), ip])}>
-            <Search size={13} /> Cek
+            <Search size={13} /> Check
           </Button>
         </div>
         <div className="mt-3">
@@ -233,7 +223,7 @@ const IpRoutes = () => {
         </div>
       </Card>
       {adding && (
-        <Modal title="Tambah IP route" onClose={() => setAdding(false)}>
+        <Modal title="Add IP route" onClose={() => setAdding(false)}>
           <AddForm />
         </Modal>
       )}
@@ -273,32 +263,32 @@ const Vnets = () => {
   }
 
   return (
-    <div className="space-y-4">
-      <Card title="Buat virtual network">
+    <div>
+      <Card title="Create virtual network">
         <div className="grid grid-cols-[1fr_1fr_auto_auto] items-end gap-3">
-          <Field label="Nama">
+          <Field label="Name">
             <input className={inputClass} value={name} onChange={(event) => setName(event.target.value)} />
           </Field>
-          <Field label="Komentar">
+          <Field label="Comment">
             <input className={inputClass} value={comment} onChange={(event) => setComment(event.target.value)} />
           </Field>
-          <label className="flex items-center gap-2 pb-2 text-secondary-foreground">
-            <input type="checkbox" className="accent-midground" checked={makeDefault} onChange={(event) => setMakeDefault(event.target.checked)} />
-            Jadikan default
+          <label className="flex cursor-pointer flex-row-reverse items-center justify-between gap-4 py-2 text-[0.8125rem] text-foreground">
+            <input type="checkbox"  checked={makeDefault} onChange={(event) => setMakeDefault(event.target.checked)} />
+            Make default
           </label>
           <Button
             variant="primary"
             disabled={!name}
             onClick={async () => {
               const result = await exec(['tunnel', 'vnet', 'add', ...(makeDefault ? ['--default'] : []), name, ...(comment ? [comment] : [])])
-              if (report(result, 'Virtual network dibuat')) {
+              if (report(result, 'Virtual network created')) {
                 setName('')
                 setComment('')
                 setMakeDefault(false)
               }
             }}
           >
-            Buat
+            Create
           </Button>
         </div>
       </Card>
@@ -306,18 +296,18 @@ const Vnets = () => {
       <Card
         title="Virtual networks"
         actions={
-          <label className="flex items-center gap-2 text-muted-foreground">
-            <input type="checkbox" className="accent-midground" checked={showDeleted} onChange={(event) => setShowDeleted(event.target.checked)} />
-            Tampilkan yang dihapus
+          <label className="flex cursor-pointer flex-row-reverse items-center justify-between gap-4 py-2 text-[0.8125rem] text-foreground">
+            <input type="checkbox"  checked={showDeleted} onChange={(event) => setShowDeleted(event.target.checked)} />
+            Show deleted
           </label>
         }
       >
         {vnets.length === 0 ? (
-          <EmptyState>Tidak ada virtual network</EmptyState>
+          <EmptyState>No virtual networks</EmptyState>
         ) : (
           <div>
             {vnets.map((item) => (
-              <div key={item.id} className="flex items-center justify-between border-t border-border/60 py-2.5 first:border-t-0">
+              <div key={item.id} className="flex items-center justify-between py-2">
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="font-medium text-foreground">{item.name}</span>
@@ -342,14 +332,14 @@ const Vnets = () => {
                     <ConfirmButton
                       small
                       label={<Trash2 size={12} />}
-                      title="Hapus virtual network"
+                      title="Delete virtual network"
                       message={
                         <>
-                          Hapus <b>{item.name}</b>? Hanya bisa jika tidak dipakai.
+                          Delete <b>{item.name}</b>? Only possible if it is not in use.
                         </>
                       }
                       onConfirm={async () => {
-                        report(await exec(['tunnel', 'vnet', 'delete', item.id]), 'Virtual network dihapus')
+                        report(await exec(['tunnel', 'vnet', 'delete', item.id]), 'Virtual network deleted')
                       }}
                     >
                       <ForceDelete id={item.id} onDone={load} />
@@ -364,20 +354,20 @@ const Vnets = () => {
       {editing && (
         <Modal title={`Edit ${editing.name}`} onClose={() => setEditing(null)}>
           <div className="space-y-3">
-            <Field label="Nama">
+            <Field label="Name">
               <input className={inputClass} value={editName} onChange={(event) => setEditName(event.target.value)} />
             </Field>
-            <Field label="Komentar">
+            <Field label="Comment">
               <input className={inputClass} value={editComment} onChange={(event) => setEditComment(event.target.value)} />
             </Field>
             {!editing.is_default_network && (
-              <label className="flex items-center gap-2 text-secondary-foreground">
-                <input type="checkbox" className="accent-midground" checked={editDefault} onChange={(event) => setEditDefault(event.target.checked)} />
-                Jadikan default
+              <label className="flex cursor-pointer flex-row-reverse items-center justify-between gap-4 py-2 text-[0.8125rem] text-foreground">
+                <input type="checkbox"  checked={editDefault} onChange={(event) => setEditDefault(event.target.checked)} />
+                Make default
               </label>
             )}
             <div className="flex justify-end gap-2">
-              <Button onClick={() => setEditing(null)}>Batal</Button>
+              <Button onClick={() => setEditing(null)}>Cancel</Button>
               <Button
                 variant="primary"
                 onClick={async () => {
@@ -388,10 +378,10 @@ const Vnets = () => {
                     ...(editDefault ? ['--default'] : []),
                     editing.id
                   ])
-                  if (report(result, 'Virtual network diperbarui')) setEditing(null)
+                  if (report(result, 'Virtual network updated')) setEditing(null)
                 }}
               >
-                Simpan
+                Save
               </Button>
             </div>
           </div>
@@ -404,18 +394,18 @@ const Vnets = () => {
 const ForceDelete = ({ id, onDone }: { id: string; onDone: () => void }) => {
   const { exec, notify } = useApp()
   return (
-    <div className="rounded-md border border-destructive/40 p-3">
-      <p className="mb-2 text-xs text-destructive">Jika masih dipakai, hapus paksa: IP route di dalamnya ikut terhapus dan perangkat WARP dipindah ke vnet default.</p>
+    <div className="rounded-lg bg-destructive/10 p-3">
+      <p className="mb-2 text-xs text-destructive">If it is still in use, force delete: the IP routes inside are removed and WARP devices move to the default vnet.</p>
       <Button
         small
         variant="danger"
         onClick={async () => {
           const result = await exec(['tunnel', 'vnet', 'delete', '-f', id])
-          notify(result.code === 0 ? 'Dihapus paksa' : result.stderr || result.stdout, result.code === 0 ? 'ok' : 'error')
+          notify(result.code === 0 ? 'Force deleted' : result.stderr || result.stdout, result.code === 0 ? 'ok' : 'error')
           onDone()
         }}
       >
-        Hapus paksa (-f)
+        Force delete (-f)
       </Button>
     </div>
   )
@@ -425,7 +415,7 @@ export const RoutesPage = () => {
   const [tab, setTab] = useState<'ip' | 'vnet'>('ip')
   return (
     <div>
-      <PageHeader title="Routes & Virtual Network" subtitle="cloudflared tunnel route ip / tunnel vnet. Route DNS dan LB ada di menu Route pada tiap tunnel." />
+      <PageHeader  />
       <NeedLogin />
       <Tabs
         tabs={[

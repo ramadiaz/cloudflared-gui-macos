@@ -1,14 +1,11 @@
 import { useState } from 'react'
-import { Download, LogIn, RefreshCw, Stethoscope } from 'lucide-react'
+import { IconDownload as Download, IconLogin as LogIn, IconRefresh as RefreshCw, IconStethoscope as Stethoscope } from '@tabler/icons-react'
 import { api } from '../lib/api'
 import { useApp, useExec } from '../lib/app'
-import { Badge, Button, Card, CommandPreview, ConfirmButton, Field, inputClass, Notice, PageHeader, PathInput, ResultView } from '../components/ui'
+import { Badge, Button, Card, CommandPreview, ConfirmButton, Field, inputClass, Notice, PageHeader, PathInput, ResultView, ListRow } from '../components/ui'
 
 const Row = ({ label, value }: { label: string; value: React.ReactNode }) => (
-  <div className="flex items-center justify-between gap-4 border-b border-border/60 py-2 last:border-0">
-    <span className="text-muted-foreground">{label}</span>
-    <span className="selectable truncate font-mono text-xs text-foreground">{value}</span>
-  </div>
+  <ListRow title={label} action={<span className="selectable min-w-0 truncate font-mono text-xs text-secondary-foreground">{value}</span>} />
 )
 
 export const SystemPage = () => {
@@ -40,18 +37,18 @@ export const SystemPage = () => {
   const diagOptions = ['no-diag-logs', 'no-diag-metrics', 'no-diag-system', 'no-diag-runtime', 'no-diag-network']
 
   return (
-    <div className="space-y-4">
-      <PageHeader title="Sistem" subtitle="Binary, login Cloudflare, update, dan diagnostik" />
-      <div className="grid grid-cols-2 gap-4">
-        <Card title="Instalasi">
-          <Row label="Versi" value={info?.version || 'tidak ditemukan'} />
+    <div>
+      <PageHeader />
+      <div>
+        <Card title="Installation">
+          <Row label="Version" value={info?.version || 'not found'} />
           <Row label="Binary" value={info?.binary} />
-          <Row label="Direktori" value={info?.cloudflaredDir} />
-          <Row label="Config default" value={info?.configPath} />
-          <Row label="Login (cert.pem)" value={<Badge tone={info?.certExists ? 'ok' : 'warn'}>{info?.certExists ? 'ada' : 'belum'}</Badge>} />
-          {latestVersion && <Row label="Versi terbaru" value={latestVersion} />}
+          <Row label="Directory" value={info?.cloudflaredDir} />
+          <Row label="Default config" value={info?.configPath} />
+          <Row label="Login (cert.pem)" value={<Badge tone={info?.certExists ? 'ok' : 'warn'}>{info?.certExists ? 'present' : 'missing'}</Badge>} />
+          {latestVersion && <Row label="Latest version" value={latestVersion} />}
           <div className="mt-3 space-y-2">
-            <Field label="Override path binary cloudflared" hint="Kosongkan untuk auto-detect (/opt/homebrew/bin, /usr/local/bin)">
+            <Field label="Override cloudflared binary path" hint="Leave empty to auto-detect (/opt/homebrew/bin, /usr/local/bin)">
               <PathInput value={binary || info?.settings.binaryPath || ''} onChange={setBinary} />
             </Field>
             <div className="flex gap-2">
@@ -59,10 +56,10 @@ export const SystemPage = () => {
                 onClick={async () => {
                   await api.setSettings({ binaryPath: binary })
                   await reloadInfo()
-                  notify('Path binary disimpan', 'ok')
+                  notify('Binary path saved', 'ok')
                 }}
               >
-                Simpan path
+                Save path
               </Button>
               <Button busy={version.busy} onClick={() => version.execute(['version'])}>
                 cloudflared version
@@ -73,12 +70,12 @@ export const SystemPage = () => {
         </Card>
         <Card title="Login Cloudflare">
           <div className="space-y-3">
-            <p className="text-muted-foreground">Browser terbuka untuk memilih zona, lalu cert.pem disimpan ke ~/.cloudflared.</p>
-            <Field label="Login URL (opsional)">
+            <p className="text-muted-foreground">A browser opens to pick a zone, then cert.pem is saved to ~/.cloudflared.</p>
+            <Field label="Login URL (optional)">
               <input className={inputClass} value={loginUrl} onChange={(event) => setLoginUrl(event.target.value)} />
             </Field>
-            <label className="flex items-center gap-2 text-secondary-foreground">
-              <input type="checkbox" className="accent-midground" checked={fedramp} onChange={(event) => setFedramp(event.target.checked)} />
+            <label className="flex cursor-pointer flex-row-reverse items-center justify-between gap-4 py-2 text-[0.8125rem] text-foreground">
+              <input type="checkbox"  checked={fedramp} onChange={(event) => setFedramp(event.target.checked)} />
               FedRAMP High (--fedramp)
             </label>
             <CommandPreview args={loginArgs} />
@@ -93,14 +90,14 @@ export const SystemPage = () => {
                 <LogIn size={13} /> Login
               </Button>
               <ConfirmButton
-                label="Hapus cert.pem"
-                title="Hapus cert.pem"
-                message="Sertifikat akan diganti nama menjadi cert.pem.removed-<waktu> (bukan dihapus permanen). Perintah manajemen tunnel butuh login ulang."
-                confirmLabel="Pindahkan"
+                label="Remove cert.pem"
+                title="Remove cert.pem"
+                message="The certificate will be renamed to cert.pem.removed-<time> (not deleted permanently). Tunnel management commands will need a new login."
+                confirmLabel="Move"
                 disabled={!info?.certExists}
                 onConfirm={async () => {
                   const moved = await api.removeCert()
-                  notify(moved ? `Dipindah ke ${moved}` : 'cert.pem tidak ada', 'ok')
+                  notify(moved ? `Moved to ${moved}` : 'cert.pem not found', 'ok')
                   reloadInfo()
                 }}
               />
@@ -110,19 +107,19 @@ export const SystemPage = () => {
         <Card title="Update">
           <div className="space-y-3">
             <Notice tone="info">
-              Instalasi lewat Homebrew sebaiknya di-update dengan <code>brew upgrade cloudflared</code>. Perintah <code>cloudflared update</code> bisa ditolak untuk binary yang dikelola package manager.
+              Homebrew installs should be updated with <code>brew upgrade cloudflared</code>. The <code>cloudflared update</code> command may be refused for binaries managed by a package manager.
             </Notice>
             <div className="flex gap-2">
               <Button variant="primary" onClick={() => startProc({ command: 'brew', args: ['upgrade', 'cloudflared'], label: 'brew upgrade cloudflared' })}>
                 <Download size={13} /> brew upgrade
               </Button>
             </div>
-            <Field label="Versi spesifik (opsional, mis. 2026.11.0)">
+            <Field label="Specific version (optional, e.g. 2026.11.0)">
               <input className={inputClass} value={targetVersion} onChange={(event) => setTargetVersion(event.target.value)} />
             </Field>
-            <label className="flex items-center gap-2 text-secondary-foreground">
-              <input type="checkbox" className="accent-midground" checked={beta} onChange={(event) => setBeta(event.target.checked)} />
-              Versi beta (--beta)
+            <label className="flex cursor-pointer flex-row-reverse items-center justify-between gap-4 py-2 text-[0.8125rem] text-foreground">
+              <input type="checkbox"  checked={beta} onChange={(event) => setBeta(event.target.checked)} />
+              Beta version (--beta)
             </label>
             <CommandPreview args={updateArgs} />
             <ConfirmButton
@@ -132,13 +129,13 @@ export const SystemPage = () => {
                   <RefreshCw size={13} /> cloudflared update
                 </>
               }
-              title="Jalankan cloudflared update"
-              message="Binary cloudflared akan diganti bila ada versi baru. Exit code 11 berarti update berhasil. Tunnel yang berjalan perlu direstart."
+              title="Run cloudflared update"
+              message="The cloudflared binary is replaced if a newer version exists. Exit code 11 means the update succeeded. Running tunnels need a restart."
               confirmLabel="Update"
               onConfirm={async () => {
                 const result = await update.execute(updateArgs, { timeoutMs: 180_000 })
                 if (result.code === 11) {
-                  notify('Update berhasil', 'ok')
+                  notify('Update succeeded', 'ok')
                   reloadInfo()
                 }
               }}
@@ -146,15 +143,15 @@ export const SystemPage = () => {
             <ResultView result={update.result} />
           </div>
         </Card>
-        <Card title="Diagnostik">
+        <Card title="Diagnostics">
           <div className="space-y-3">
-            <Field label="Metrics address instance yang berjalan">
+            <Field label="Metrics address of the running instance">
               <input className={inputClass} value={metrics} onChange={(event) => setMetrics(event.target.value)} />
             </Field>
             <div className="grid grid-cols-2 gap-x-3 gap-y-1">
               {diagOptions.map((flag) => (
                 <label key={flag} className="flex items-center gap-2 text-secondary-foreground">
-                  <input type="checkbox" className="accent-midground" checked={diagFlags[flag] ?? false} onChange={(event) => setDiagFlags({ ...diagFlags, [flag]: event.target.checked })} />
+                  <input type="checkbox"  checked={diagFlags[flag] ?? false} onChange={(event) => setDiagFlags({ ...diagFlags, [flag]: event.target.checked })} />
                   --{flag}
                 </label>
               ))}
@@ -170,13 +167,13 @@ export const SystemPage = () => {
             <CommandPreview args={diagArgs} />
             <div className="flex gap-2">
               <Button onClick={() => startProc({ args: diagArgs, label: 'tunnel diag', cwd: info?.home })}>
-                <Stethoscope size={13} /> Buat laporan diag
+                <Stethoscope size={13} /> Create diagnostics report
               </Button>
               <Button busy={ready.busy} onClick={() => ready.execute(['tunnel', '--metrics', metrics, 'ready'])}>
                 tunnel ready
               </Button>
             </div>
-            <p className="text-[11px] text-dim">Laporan zip ditulis ke ~ (direktori home).</p>
+            <p className="text-[11px] text-dim">The zip report is written to ~ (home directory).</p>
             <ResultView result={ready.result} />
           </div>
         </Card>

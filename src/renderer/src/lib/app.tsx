@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { AppInfo, ProcSnapshot, RunOptions, RunResult, ServiceStatus, StartRequest, Tunnel } from '../../../shared/types'
 import { api } from './api'
-import { cleanLog } from './format'
+import { cleanLog, parseMetrics } from './format'
 
 export type PageId = 'dashboard' | 'tunnels' | 'run' | 'config' | 'routes' | 'access' | 'service' | 'logs' | 'processes' | 'system'
 
@@ -11,6 +11,16 @@ export interface HistoryEntry {
   code: number
   output: string
   time: number
+}
+
+export interface LiveMetrics {
+  address: string
+  ready: boolean
+  readyConnections: number | null
+  requests: number | null
+  errors: number | null
+  concurrent: number | null
+  haConnections: number | null
 }
 
 export interface Toast {
@@ -34,6 +44,7 @@ interface AppState {
   reloadTunnels: () => Promise<void>
   service: ServiceStatus | null
   reloadService: () => Promise<void>
+  metrics: LiveMetrics | null
   procs: ProcSnapshot[]
   startProc: (request: StartRequest, openPage?: boolean) => Promise<string>
   stopProc: (id: string) => Promise<void>
@@ -49,7 +60,7 @@ const AppContext = createContext<AppState | null>(null)
 
 export const useApp = () => {
   const state = useContext(AppContext)
-  if (!state) throw new Error('AppProvider belum terpasang')
+  if (!state) throw new Error('AppProvider is not mounted')
   return state
 }
 
@@ -62,6 +73,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const [tunnelsError, setTunnelsError] = useState('')
   const [tunnelsLoading, setTunnelsLoading] = useState(false)
   const [service, setService] = useState<ServiceStatus | null>(null)
+  const [metrics, setMetrics] = useState<LiveMetrics | null>(null)
   const [procs, setProcs] = useState<ProcSnapshot[]>([])
   const [selectedProc, setSelectedProc] = useState('')
   const [toasts, setToasts] = useState<Toast[]>([])
@@ -118,6 +130,34 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
 
   const reloadService = useCallback(async () => setService(await api.serviceStatus()), [])
 
+  const reloadMetrics = useCallback(async () => {
+    const configured = info ? (await api.readFile(info.configPath).catch(() => '')).match(/^metrics:\s*['"]?([^\s'"]+)/m)?.[1] : undefined
+    const candidates = configured ? [configured] : Array.from({ length: 6 }, (_, index) => `127.0.0.1:${20241 + index}`)
+    for (const address of candidates) {
+      const ready = await api.fetchLocal(`http://${address}/ready`)
+      if (ready.status === 0) continue
+      const body = await api.fetchLocal(`http://${address}/metrics`)
+      const parsed = parseMetrics(body.ok ? body.body : '')
+      let readyConnections: number | null = null
+      try {
+        readyConnections = (JSON.parse(ready.body) as { readyConnections?: number }).readyConnections ?? null
+      } catch {
+        readyConnections = null
+      }
+      setMetrics({
+        address,
+        ready: ready.ok,
+        readyConnections,
+        requests: parsed.requests,
+        errors: parsed.errors,
+        concurrent: parsed.concurrent,
+        haConnections: parsed.haConnections
+      })
+      return
+    }
+    setMetrics(null)
+  }, [info])
+
   const startProc = useCallback(
     async (request: StartRequest, openPage = true) => {
       const id = await api.procStart(request)
@@ -163,6 +203,15 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     }
   }, [reloadInfo, reloadTunnels, reloadService])
 
+  useEffect(() => {
+    if (!info) return
+    reloadMetrics()
+    const timer = setInterval(() => {
+      if (document.visibilityState === 'visible') reloadMetrics()
+    }, 5000)
+    return () => clearInterval(timer)
+  }, [info, reloadMetrics])
+
   return (
     <AppContext.Provider
       value={{
@@ -180,6 +229,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         reloadTunnels,
         service,
         reloadService,
+        metrics,
         procs,
         startProc,
         stopProc,

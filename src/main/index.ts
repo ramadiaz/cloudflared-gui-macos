@@ -67,7 +67,7 @@ const execCommand = (command: string, args: string[], options: RunOptions = {}) 
 const assertAllowed = (target: string) => {
   const resolved = resolve(target)
   if (!allowedRoots.some((root) => resolved === root || resolved.startsWith(`${root}/`))) {
-    throw new Error('Path di luar area yang diizinkan')
+    throw new Error('Path is outside the allowed area')
   }
   return resolved
 }
@@ -166,7 +166,7 @@ ipcMain.handle('file:read', async (_event, target: string) => fs.readFile(assert
 
 ipcMain.handle('file:write', async (_event, target: string, content: string) => {
   const resolved = assertAllowed(target)
-  if (!['.yml', '.yaml'].includes(extname(resolved))) throw new Error('Hanya file .yml/.yaml yang boleh ditulis')
+  if (!['.yml', '.yaml'].includes(extname(resolved))) throw new Error('Only .yml/.yaml files can be written')
   if (existsSync(resolved)) await fs.copyFile(resolved, `${resolved}.bak`)
   await fs.mkdir(join(resolved, '..'), { recursive: true })
   await fs.writeFile(resolved, content, 'utf8')
@@ -243,7 +243,7 @@ ipcMain.handle('service:control', async (_event, action: 'start' | 'stop' | 'res
   const target = `gui/${uid}/${serviceLabel}`
   const loaded = (await execCommand('launchctl', ['print', target])).code === 0
   if (action === 'stop') {
-    if (!loaded) return { code: 0, stdout: 'Service sudah tidak aktif', stderr: '' }
+    if (!loaded) return { code: 0, stdout: 'Service is already stopped', stderr: '' }
     return execCommand('launchctl', ['bootout', target])
   }
   if (!loaded) return execCommand('launchctl', ['bootstrap', `gui/${uid}`, plistPath])
@@ -266,7 +266,7 @@ ipcMain.handle('plist:write', async (_event, content: string) => {
 
 ipcMain.handle('metrics:fetch', async (_event, url: string) => {
   const parsed = new URL(url)
-  if (!['127.0.0.1', 'localhost'].includes(parsed.hostname)) throw new Error('Hanya localhost yang diizinkan')
+  if (!['127.0.0.1', 'localhost'].includes(parsed.hostname)) throw new Error('Only localhost is allowed')
   try {
     const response = await fetch(url, { signal: AbortSignal.timeout(3000) })
     return { ok: response.ok, status: response.status, body: await response.text() }

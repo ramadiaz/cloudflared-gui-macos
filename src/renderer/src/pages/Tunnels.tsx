@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Cloud, Eye, EyeOff, Play, Plus, RefreshCw, Square, Trash2 } from 'lucide-react'
+import { IconCloud as Cloud, IconEye as Eye, IconEyeOff as EyeOff, IconPlayerPlay as Play, IconPlus as Plus, IconRefresh as RefreshCw, IconSquare as Square, IconTrash as Trash2, IconInfoCircle as Info, IconRoute as RouteIcon, IconKey as KeyRound, IconEraser as Eraser } from '@tabler/icons-react'
 import type { Tunnel, TunnelInfo } from '../../../shared/types'
 import { api } from '../lib/api'
 import { useApp, useExec } from '../lib/app'
 import { formatTime, mask } from '../lib/format'
-import { Badge, Button, Card, CommandPreview, CopyButton, DataTable, EmptyState, Field, inputClass, Modal, NeedLogin, Notice, PageHeader, PathInput, ResultView, inputBase } from '../components/ui'
+import { Badge, Button, Menu, CommandPreview, CopyButton, DataTable, EmptyState, Field, inputClass, Modal, NeedLogin, Notice, PageHeader, PathInput, ResultView, inputBase } from '../components/ui'
 
 type ModalState = { kind: 'create' } | { kind: 'info' | 'token' | 'delete' | 'cleanup' | 'route'; tunnel: Tunnel } | null
 
@@ -15,24 +15,24 @@ const CreateForm = ({ onDone }: { onDone: () => void }) => {
   const [secret, setSecret] = useState('')
   const [credFile, setCredFile] = useState('')
   const args = useMemo(
-    () => ['tunnel', 'create', ...(secret ? ['--secret', secret] : []), ...(credFile ? ['--credentials-file', credFile] : []), name || 'NAMA'],
+    () => ['tunnel', 'create', ...(secret ? ['--secret', secret] : []), ...(credFile ? ['--credentials-file', credFile] : []), name || 'NAME'],
     [name, secret, credFile]
   )
   return (
     <div className="space-y-3">
-      <Field label="Nama tunnel">
+      <Field label="Tunnel name">
         <input className={inputClass} autoFocus value={name} onChange={(event) => setName(event.target.value)} placeholder="my-tunnel" />
       </Field>
-      <Field label="Secret base64 (opsional, min 32 byte)">
+      <Field label="Base64 secret (optional, min 32 bytes)">
         <input className={inputClass} type="password" value={secret} onChange={(event) => setSecret(event.target.value)} />
       </Field>
-      <Field label="Credentials file (opsional)" hint="Default ~/.cloudflared/<UUID>.json">
+      <Field label="Credentials file (optional)" hint="Default ~/.cloudflared/<UUID>.json">
         <PathInput value={credFile} onChange={setCredFile} />
       </Field>
       <CommandPreview args={args.map((arg) => (arg === secret && secret ? '***' : arg))} />
       <ResultView result={result} />
       <div className="flex justify-end gap-2">
-        <Button onClick={onDone}>Tutup</Button>
+        <Button onClick={onDone}>Close</Button>
         <Button
           variant="primary"
           busy={busy}
@@ -40,12 +40,12 @@ const CreateForm = ({ onDone }: { onDone: () => void }) => {
           onClick={async () => {
             const outcome = await execute(args)
             if (outcome.code === 0) {
-              notify(`Tunnel ${name} dibuat`, 'ok')
+              notify(`Tunnel ${name} created`, 'ok')
               reloadTunnels()
             }
           }}
         >
-          Buat tunnel
+          Create tunnel
         </Button>
       </div>
     </div>
@@ -70,18 +70,18 @@ const InfoView = ({ tunnel }: { tunnel: Tunnel }) => {
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <label className="flex items-center gap-2 text-secondary-foreground">
-          <input type="checkbox" className="accent-midground" checked={recent} onChange={(event) => setRecent(event.target.checked)} />
-          Tampilkan koneksi yang baru terputus
+        <label className="flex cursor-pointer flex-row-reverse items-center justify-between gap-4 py-2 text-[0.8125rem] text-foreground">
+          <input type="checkbox"  checked={recent} onChange={(event) => setRecent(event.target.checked)} />
+          Show recently disconnected connections
         </label>
         <Button small onClick={load}>
-          <RefreshCw size={12} /> Muat ulang
+          <RefreshCw size={12} /> Reload
         </Button>
       </div>
       {error && <Notice tone="error">{error}</Notice>}
-      {data && (!data.conns || data.conns.length === 0) && <EmptyState>Tidak ada connector aktif</EmptyState>}
+      {data && (!data.conns || data.conns.length === 0) && <EmptyState>No active connectors</EmptyState>}
       {data?.conns?.map((connector) => (
-        <div key={connector.id} className="border-t border-border/60 py-3 first:border-t-0">
+        <div key={connector.id} className="py-3">
           <div className="mb-2 flex flex-wrap items-center gap-2">
             <code className="font-mono text-xs text-secondary-foreground">{connector.id}</code>
             <Badge tone="brand">{connector.version}</Badge>
@@ -106,14 +106,14 @@ const TokenView = ({ tunnel }: { tunnel: Tunnel }) => {
   if (error) return <Notice tone="error">{error}</Notice>
   return (
     <div className="space-y-3">
-      <div className="selectable break-all rounded-md border border-border bg-surface p-3 font-mono text-xs text-secondary-foreground">{token ? (show ? token : mask(token)) : 'Memuat...'}</div>
+      <div className="selectable break-all field rounded-lg p-3 font-mono text-xs text-secondary-foreground">{token ? (show ? token : mask(token)) : 'Loading...'}</div>
       <div className="flex gap-2">
         <Button small onClick={() => setShow(!show)}>
-          {show ? <EyeOff size={12} /> : <Eye size={12} />} {show ? 'Sembunyikan' : 'Tampilkan'}
+          {show ? <EyeOff size={12} /> : <Eye size={12} />} {show ? 'Hide' : 'Show'}
         </Button>
         <CopyButton text={token} small={false} />
       </div>
-      <Notice>Token memberi akses penuh untuk menjalankan tunnel ini. Jangan dibagikan.</Notice>
+      <Notice>The token grants full access to run this tunnel. Do not share it.</Notice>
     </div>
   )
 }
@@ -127,19 +127,19 @@ const DeleteView = ({ tunnel, onDone }: { tunnel: Tunnel; onDone: () => void }) 
   return (
     <div className="space-y-3">
       <Notice tone="error">
-        Menghapus tunnel <b>{tunnel.name}</b> tidak bisa dibatalkan. Credentials file lokal tidak ikut terhapus.
+        Deleting tunnel <b>{tunnel.name}</b> cannot be undone. The local credentials file is not removed.
       </Notice>
-      <label className="flex items-center gap-2 text-secondary-foreground">
-        <input type="checkbox" className="accent-midground" checked={force} onChange={(event) => setForce(event.target.checked)} />
-        Paksa hapus (-f) walau masih terhubung atau punya route IP
+      <label className="flex cursor-pointer flex-row-reverse items-center justify-between gap-4 py-2 text-[0.8125rem] text-foreground">
+        <input type="checkbox"  checked={force} onChange={(event) => setForce(event.target.checked)} />
+        Force delete (-f) even if still connected or has IP routes
       </label>
-      <Field label={`Ketik "${tunnel.name}" untuk konfirmasi`}>
+      <Field label={`Type "${tunnel.name}" to confirm`}>
         <input className={inputClass} value={typed} onChange={(event) => setTyped(event.target.value)} />
       </Field>
       <CommandPreview args={args} />
       <ResultView result={result} />
       <div className="flex justify-end gap-2">
-        <Button onClick={onDone}>Tutup</Button>
+        <Button onClick={onDone}>Close</Button>
         <Button
           variant="danger"
           busy={busy}
@@ -147,13 +147,13 @@ const DeleteView = ({ tunnel, onDone }: { tunnel: Tunnel; onDone: () => void }) 
           onClick={async () => {
             const outcome = await execute(args)
             if (outcome.code === 0) {
-              notify(`Tunnel ${tunnel.name} dihapus`, 'ok')
+              notify(`Tunnel ${tunnel.name} deleted`, 'ok')
               await reloadTunnels()
               onDone()
             }
           }}
         >
-          Hapus tunnel
+          Delete tunnel
         </Button>
       </div>
     </div>
@@ -167,8 +167,8 @@ const CleanupView = ({ tunnel }: { tunnel: Tunnel }) => {
   const args = ['tunnel', 'cleanup', ...(connector ? ['-c', connector] : []), tunnel.id]
   return (
     <div className="space-y-3">
-      <p className="text-muted-foreground">Menghapus catatan koneksi lama yang tersisa. Berguna bila tunnel gagal jalan karena koneksi lama.</p>
-      <Field label="Connector ID (opsional, kosong = semua)">
+      <p className="text-muted-foreground">Removes stale connection records. Useful when a tunnel fails to start because of old connections.</p>
+      <Field label="Connector ID (optional, empty = all)">
         <input className={inputClass} value={connector} onChange={(event) => setConnector(event.target.value)} />
       </Field>
       <CommandPreview args={args} />
@@ -220,13 +220,13 @@ const RouteView = ({ tunnel }: { tunnel: Tunnel }) => {
         </Field>
       )}
       {kind === 'dns' && (
-        <label className="flex items-center gap-2 text-secondary-foreground">
-          <input type="checkbox" className="accent-midground" checked={overwrite} onChange={(event) => setOverwrite(event.target.checked)} />
-          Timpa DNS record yang sudah ada (-f)
+        <label className="flex cursor-pointer flex-row-reverse items-center justify-between gap-4 py-2 text-[0.8125rem] text-foreground">
+          <input type="checkbox"  checked={overwrite} onChange={(event) => setOverwrite(event.target.checked)} />
+          Overwrite existing DNS record (-f)
         </label>
       )}
       {kind === 'lb' && (
-        <Field label="Nama LB pool">
+        <Field label="LB pool name">
           <input className={inputClass} value={pool} onChange={(event) => setPool(event.target.value)} />
         </Field>
       )}
@@ -235,10 +235,10 @@ const RouteView = ({ tunnel }: { tunnel: Tunnel }) => {
           <Field label="CIDR">
             <input className={inputClass} value={cidr} onChange={(event) => setCidr(event.target.value)} placeholder="10.0.0.0/24" />
           </Field>
-          <Field label="Komentar (opsional)">
+          <Field label="Comment (optional)">
             <input className={inputClass} value={comment} onChange={(event) => setComment(event.target.value)} />
           </Field>
-          <Field label="Virtual network (ID/nama, opsional)">
+          <Field label="Virtual network (ID/name, optional)">
             <input className={inputClass} value={vnet} onChange={(event) => setVnet(event.target.value)} />
           </Field>
         </>
@@ -247,7 +247,7 @@ const RouteView = ({ tunnel }: { tunnel: Tunnel }) => {
       <ResultView result={result} />
       <div className="flex justify-end">
         <Button variant="primary" busy={busy} disabled={!ready} onClick={() => execute(args)}>
-          Tambah route
+          Add route
         </Button>
       </div>
     </div>
@@ -291,129 +291,105 @@ export const TunnelsPage = () => {
   const runningFor = (tunnel: Tunnel) =>
     procs.find((entry) => entry.info.running && entry.info.args[0] === 'tunnel' && entry.info.args.includes('run') && (entry.info.args.includes(tunnel.name) || entry.info.args.includes(tunnel.id)))
 
-  const titles = { create: 'Buat tunnel', info: 'Info connector', token: 'Token tunnel', delete: 'Hapus tunnel', cleanup: 'Cleanup koneksi', route: 'Tambah route' }
+  const titles = { create: 'Create tunnel', info: 'Info connector', token: 'Tunnel token', delete: 'Delete tunnel', cleanup: 'Cleanup connections', route: 'Add route' }
 
   return (
     <div>
       <PageHeader
-        title="Tunnels"
-        subtitle="cloudflared tunnel list / create / info / token / delete / cleanup / route"
+        
         actions={
           <>
             <Button busy={tunnelsLoading} onClick={reloadTunnels}>
               <RefreshCw size={13} /> Refresh
             </Button>
             <Button variant="primary" onClick={() => setModal({ kind: 'create' })}>
-              <Plus size={13} /> Tunnel baru
+              <Plus size={13} /> New tunnel
             </Button>
           </>
         }
       />
       <NeedLogin />
-      <div className="mb-3 flex items-center gap-3">
-        <input className={`${inputBase} min-w-0 max-w-xs flex-1`} placeholder="Cari nama atau ID..." value={filter} onChange={(event) => setFilter(event.target.value)} />
+      <div className="mb-4 flex items-center gap-3">
+        <input className={`${inputBase} min-w-0 max-w-xs flex-1`} placeholder="Search name or ID..." value={filter} onChange={(event) => setFilter(event.target.value)} />
         <select className={`${inputBase} w-40 shrink-0`} value={sort} onChange={(event) => setSort(event.target.value as typeof sort)}>
-          <option value="name">Urut: nama</option>
-          <option value="created">Urut: terbaru</option>
-          <option value="connections">Urut: koneksi</option>
+          <option value="name">Sort: name</option>
+          <option value="created">Sort: newest</option>
+          <option value="connections">Sort: connections</option>
         </select>
-        <label className="flex shrink-0 items-center gap-2 whitespace-nowrap text-muted-foreground">
-          <input type="checkbox" className="accent-midground" checked={showDeleted} onChange={(event) => setShowDeleted(event.target.checked)} />
-          Tampilkan yang dihapus
+        <label className="flex cursor-pointer flex-row-reverse items-center justify-between gap-4 py-2 text-[0.8125rem] text-foreground">
+          <input type="checkbox"  checked={showDeleted} onChange={(event) => setShowDeleted(event.target.checked)} />
+          Show deleted
         </label>
       </div>
       {tunnelsError && <Notice tone="error">{tunnelsError}</Notice>}
-      {rows.length === 0 && !tunnelsError && <EmptyState>Tidak ada tunnel</EmptyState>}
-      <div className="space-y-2">
+      {rows.length === 0 && !tunnelsError && <EmptyState>No tunnels</EmptyState>}
+      <div>
         {rows.map((tunnel) => {
           const isDeleted = !tunnel.deleted_at.startsWith('0001')
           const proc = runningFor(tunnel)
           const ownedByService = service?.state === 'running' && (serviceTunnel === tunnel.name || serviceTunnel === tunnel.id)
           const connections = tunnel.connections ?? []
+          const control = async (action: 'stop' | 'restart') => {
+            setBusyService(true)
+            const result = await api.serviceControl(action)
+            notify(result.code === 0 ? (action === 'stop' ? 'Service stopped' : 'Service restarted') : result.stderr || result.stdout, result.code === 0 ? 'ok' : 'error')
+            await new Promise((done) => setTimeout(done, action === 'stop' ? 1500 : 2000))
+            await Promise.all([reloadService(), reloadTunnels()])
+            setBusyService(false)
+          }
           return (
-            <Card key={tunnel.id}>
-              <div className="flex items-center justify-between gap-4">
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <Cloud size={15} className={connections.length ? 'text-midground' : 'text-dim'} />
-                    <span className="font-medium text-foreground">{tunnel.name}</span>
-                    {isDeleted ? <Badge tone="error">dihapus</Badge> : <Badge tone={connections.length ? 'ok' : 'neutral'}>{connections.length ? `${connections.length} koneksi` : 'tidak aktif'}</Badge>}
-                    {proc && <Badge tone="brand">dari GUI</Badge>}
-                    {!proc && ownedByService && <Badge tone="brand">service launchd · PID {service?.pid}</Badge>}
-                    {!proc && !ownedByService && connections.length > 0 && !isDeleted && <Badge tone="warn">eksternal</Badge>}
-                  </div>
-                  <div className="selectable mt-1 font-mono text-[11px] text-muted-foreground">{tunnel.id}</div>
-                  <div className="mt-0.5 text-[11px] text-dim">
-                    Dibuat {formatTime(tunnel.created_at)}
-                    {connections.length > 0 && ` · edge ${[...new Set(connections.map((connection) => connection.colo_name))].join(', ')}`}
-                  </div>
+            <div key={tunnel.id} className="-mx-2 flex items-center justify-between gap-4 rounded-md px-2 py-3 hover:bg-[var(--ui-row-hover-background)]">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <span className={`size-1.5 shrink-0 rounded-full ${connections.length ? 'bg-ok' : 'bg-dim'}`} />
+                  <span className="text-[0.8125rem] font-medium text-foreground">{tunnel.name}</span>
+                  {isDeleted ? <Badge tone="error">deleted</Badge> : connections.length > 0 && <Badge tone="ok">{connections.length} connections</Badge>}
+                  {proc && <Badge tone="brand">from GUI</Badge>}
+                  {!proc && ownedByService && <Badge tone="brand">launchd service · PID {service?.pid}</Badge>}
+                  {!proc && !ownedByService && connections.length > 0 && !isDeleted && <Badge tone="warn">external</Badge>}
                 </div>
-                {!isDeleted && (
-                  <div className="flex shrink-0 flex-wrap justify-end gap-1.5">
-                    {proc ? (
-                      <Button small variant="danger" onClick={() => stopProc(proc.info.id)}>
-                        <Square size={12} /> Stop
-                      </Button>
-                    ) : ownedByService ? (
-                      <>
-                        <Button
-                          small
-                          variant="danger"
-                          busy={busyService}
-                          onClick={async () => {
-                            setBusyService(true)
-                            const result = await api.serviceControl('stop')
-                            notify(result.code === 0 ? 'Service dihentikan' : result.stderr || result.stdout, result.code === 0 ? 'ok' : 'error')
-                            await new Promise((done) => setTimeout(done, 1500))
-                            await Promise.all([reloadService(), reloadTunnels()])
-                            setBusyService(false)
-                          }}
-                        >
-                          <Square size={12} /> Stop service
-                        </Button>
-                        <Button
-                          small
-                          busy={busyService}
-                          onClick={async () => {
-                            setBusyService(true)
-                            const result = await api.serviceControl('restart')
-                            notify(result.code === 0 ? 'Service direstart' : result.stderr || result.stdout, result.code === 0 ? 'ok' : 'error')
-                            await new Promise((done) => setTimeout(done, 2000))
-                            await Promise.all([reloadService(), reloadTunnels()])
-                            setBusyService(false)
-                          }}
-                        >
-                          <RefreshCw size={12} /> Restart
-                        </Button>
-                      </>
-                    ) : connections.length > 0 ? (
-                      <Button small disabled title="Tunnel ini terhubung dari proses di luar GUI (mesin lain atau terminal)">
-                        <Play size={12} /> Run
-                      </Button>
-                    ) : (
-                      <Button small onClick={() => startProc({ args: ['tunnel', 'run', tunnel.name], label: `run ${tunnel.name}` })}>
-                        <Play size={12} /> Run
-                      </Button>
-                    )}
-                    <Button small onClick={() => setModal({ kind: 'info', tunnel })}>
-                      Info
-                    </Button>
-                    <Button small onClick={() => setModal({ kind: 'route', tunnel })}>
-                      Route
-                    </Button>
-                    <Button small onClick={() => setModal({ kind: 'token', tunnel })}>
-                      Token
-                    </Button>
-                    <Button small onClick={() => setModal({ kind: 'cleanup', tunnel })}>
-                      Cleanup
-                    </Button>
-                    <Button small variant="danger" onClick={() => setModal({ kind: 'delete', tunnel })}>
-                      <Trash2 size={12} />
-                    </Button>
-                  </div>
-                )}
+                <div className="selectable mt-1 pl-3.5 font-mono text-[0.6875rem] text-muted-foreground">{tunnel.id}</div>
+                <div className="mt-0.5 pl-3.5 text-[0.6875rem] text-muted-foreground">
+                  Created {formatTime(tunnel.created_at)}
+                  {connections.length > 0 && ` · edge ${[...new Set(connections.map((connection) => connection.colo_name))].join(', ')}`}
+                </div>
               </div>
-            </Card>
+              {!isDeleted && (
+                <div className="flex shrink-0 items-center gap-1.5">
+                  {proc ? (
+                    <Button small onClick={() => stopProc(proc.info.id)}>
+                      <Square size={12} /> Stop
+                    </Button>
+                  ) : ownedByService ? (
+                    <>
+                      <Button small busy={busyService} onClick={() => control('stop')}>
+                        <Square size={12} /> Stop service
+                      </Button>
+                      <Button small busy={busyService} onClick={() => control('restart')}>
+                        <RefreshCw size={12} /> Restart
+                      </Button>
+                    </>
+                  ) : connections.length > 0 ? (
+                    <Button small disabled title="This tunnel is connected from a process outside the GUI (another machine or terminal)">
+                      <Play size={12} /> Run
+                    </Button>
+                  ) : (
+                    <Button small onClick={() => startProc({ args: ['tunnel', 'run', tunnel.name], label: `run ${tunnel.name}` })}>
+                      <Play size={12} /> Run
+                    </Button>
+                  )}
+                  <Menu
+                    items={[
+                      { label: 'Info', icon: <Info size={14} />, onClick: () => setModal({ kind: 'info', tunnel }) },
+                      { label: 'Add route', icon: <RouteIcon size={14} />, onClick: () => setModal({ kind: 'route', tunnel }) },
+                      { label: 'Token', icon: <KeyRound size={14} />, onClick: () => setModal({ kind: 'token', tunnel }) },
+                      { label: 'Cleanup connections', icon: <Eraser size={14} />, onClick: () => setModal({ kind: 'cleanup', tunnel }) },
+                      { label: 'Delete', icon: <Trash2 size={14} />, danger: true, separated: true, onClick: () => setModal({ kind: 'delete', tunnel }) }
+                    ]}
+                  />
+                </div>
+              )}
+            </div>
           )
         })}
       </div>

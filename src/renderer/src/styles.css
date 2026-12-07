@@ -1,84 +1,69 @@
 @import 'tailwindcss';
 
 @font-face {
-  font-family: 'Pantheon Sans';
-  font-weight: 400 600;
-  font-style: normal;
-  font-display: swap;
-  src: url('./assets/fonts/PantheonSans-400-600.woff2') format('woff2');
-}
-
-@font-face {
-  font-family: 'Pantheon Mono';
+  font-family: 'JetBrains Mono';
   font-weight: 400;
   font-style: normal;
   font-display: swap;
-  src: url('./assets/fonts/PantheonMono-400.woff2') format('woff2');
-}
-
-@font-face {
-  font-family: 'Pantheon Mono';
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-  src: url('./assets/fonts/PantheonMono-500.woff2') format('woff2');
-}
-
-@font-face {
-  font-family: 'Pantheon Mono';
-  font-weight: 600;
-  font-style: normal;
-  font-display: swap;
-  src: url('./assets/fonts/PantheonMono-600.woff2') format('woff2');
-}
-
-@font-face {
-  font-family: 'Pantheon Selene';
-  font-weight: 400;
-  font-style: normal;
-  font-display: block;
-  src: url('./assets/fonts/PantheonSelene-400.woff2') format('woff2');
+  src: url('./assets/fonts/JetBrainsMono-Regular.woff2') format('woff2');
 }
 
 @theme {
-  --font-sans: 'Pantheon Sans', 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
-  --font-mono: 'Pantheon Mono', 'IBM Plex Mono', 'JetBrains Mono', ui-monospace, monospace;
-  --font-display: 'Pantheon Selene', 'Pantheon Sans', system-ui, sans-serif;
+  --font-sans: 'Segoe WPC', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'SF Mono', ui-monospace, Menlo, Monaco, Consolas, monospace;
 
-  --color-background: #0a0e16;
-  --color-foreground: #dfe6f2;
-  --color-card: #141923;
-  --color-surface: #121720;
-  --color-popover: #171d28;
-  --color-muted: #1b212d;
-  --color-muted-foreground: #7f858f;
-  --color-dim: #7f858f;
+  --color-background: var(--ui-bg-chrome);
+  --color-foreground: var(--ui-text-primary);
+  --color-card: var(--ui-bg-editor);
+  --color-surface: var(--ui-bg-quinary);
+  --color-popover: var(--ui-bg-elevated);
+  --color-muted: var(--ui-bg-tertiary);
+  --color-muted-foreground: var(--ui-text-tertiary);
+  --color-dim: color-mix(in srgb, var(--ui-base) 46%, transparent);
   --color-primary: #dfe6f2;
   --color-primary-foreground: #0a0e16;
-  --color-secondary: #222936;
-  --color-secondary-foreground: #ced5e0;
-  --color-accent: #222936;
-  --color-border: #2c3443;
+  --color-secondary: var(--ui-control-active-background);
+  --color-secondary-foreground: var(--ui-text-secondary);
+  --color-accent: var(--ui-control-active-background);
+  --color-border: var(--ui-stroke-secondary);
   --color-ring: #9fb0cf;
   --color-midground: #c8d0e0;
-  --color-rule: #9fb0cf;
   --color-destructive: #c0406a;
   --color-destructive-foreground: #fff5f5;
-  --color-bubble: #181e29;
-  --color-bubble-border: #303949;
-  --color-ok: #8fd0b0;
+  --color-ok: #55a583;
   --color-warn: #d9b873;
 
-  --radius-sm: 2px;
-  --radius-md: 3px;
-  --radius-lg: 4px;
-  --radius-xl: 6px;
+  --radius-sm: 2.5px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --radius-xl: 8px;
 }
 
 :root {
-  --ink: #dfe6f2;
-  --dim: #7f858f;
-  --rule: color-mix(in srgb, #9fb0cf 32%, transparent);
+  --ui-base: #dfe6f2;
+  --ui-accent: #c8d0e0;
+  --ui-bg-chrome: color-mix(in srgb, #0a0e16 74%, #0d0d0e);
+  --ui-bg-sidebar: #0a0e16;
+  --ui-bg-editor: color-mix(in srgb, #141923 38%, #161618);
+  --ui-bg-elevated: color-mix(in srgb, #171d28 46%, #161618);
+  --ui-bg-primary: color-mix(in srgb, var(--ui-accent) 16%, color-mix(in srgb, var(--ui-base) 10%, transparent));
+  --ui-bg-secondary: color-mix(in srgb, var(--ui-accent) 11%, color-mix(in srgb, var(--ui-base) 7%, transparent));
+  --ui-bg-tertiary: color-mix(in srgb, var(--ui-accent) 8%, color-mix(in srgb, var(--ui-base) 5%, transparent));
+  --ui-bg-quaternary: color-mix(in srgb, var(--ui-accent) 5%, color-mix(in srgb, var(--ui-base) 4%, transparent));
+  --ui-bg-quinary: color-mix(in srgb, var(--ui-accent) 3%, color-mix(in srgb, var(--ui-base) 3%, transparent));
+  --ui-row-hover-background: color-mix(in srgb, var(--ui-accent) 4%, color-mix(in srgb, var(--ui-base) 3%, transparent));
+  --ui-control-hover-background: color-mix(in srgb, var(--ui-accent) 6%, color-mix(in srgb, var(--ui-base) 4%, transparent));
+  --ui-control-active-background: color-mix(in srgb, var(--ui-accent) 8%, color-mix(in srgb, var(--ui-base) 5%, transparent));
+  --ui-text-primary: color-mix(in srgb, var(--ui-base) 94%, transparent);
+  --ui-text-secondary: color-mix(in srgb, var(--ui-base) 74%, transparent);
+  --ui-text-tertiary: color-mix(in srgb, var(--ui-base) 54%, transparent);
+  --ui-text-quaternary: color-mix(in srgb, var(--ui-base) 42%, transparent);
+  --ui-stroke-primary: color-mix(in srgb, var(--ui-accent) 24%, color-mix(in srgb, var(--ui-base) 10%, transparent));
+  --ui-stroke-secondary: color-mix(in srgb, var(--ui-accent) 16%, color-mix(in srgb, var(--ui-base) 7%, transparent));
+  --ui-stroke-tertiary: color-mix(in srgb, var(--ui-accent) 10%, color-mix(in srgb, var(--ui-base) 5%, transparent));
+  --sidebar-edge: color-mix(in srgb, var(--ui-base) 12%, transparent);
+  --input-border: color-mix(in srgb, #dfe6f2 7%, transparent);
+  --input-inset: inset 0 1px 1px color-mix(in srgb, #000 38%, transparent);
   color-scheme: dark;
 }
 
@@ -92,7 +77,8 @@ body {
   background: var(--color-background);
   color: var(--color-foreground);
   font-family: var(--font-sans);
-  font-size: 13px;
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
   -webkit-font-smoothing: antialiased;
   user-select: none;
 }
@@ -119,91 +105,27 @@ kbd {
   -webkit-app-region: no-drag;
 }
 
-.wordmark {
-  font-family: var(--font-display);
-  font-weight: 400;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  background: linear-gradient(180deg, #eff2f8 0%, #dfe6f2 45%, #aab5c9 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+.field {
+  border: 1px solid var(--input-border);
+  box-shadow: var(--input-inset);
+  background: transparent;
+  transition: border-color 200ms ease-out;
 }
 
-.caps {
-  font-family: var(--font-mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+.field:hover {
+  border-color: color-mix(in srgb, #9fb0cf 14%, transparent);
 }
 
-.bracket {
-  background-image:
-    linear-gradient(90deg, var(--ink) 0 3px, transparent 3px 5px, var(--ink) 5px 8px, transparent 8px 10px, var(--ink) 10px 12px),
-    linear-gradient(90deg, var(--ink) 0 3px, transparent 3px 5px, var(--ink) 5px 8px, transparent 8px 10px, var(--ink) 10px 12px),
-    linear-gradient(90deg, var(--ink) 0 3px, transparent 3px 5px, var(--ink) 5px 8px, transparent 8px 10px, var(--ink) 10px 12px),
-    linear-gradient(90deg, var(--ink) 0 3px, transparent 3px 5px, var(--ink) 5px 8px, transparent 8px 10px, var(--ink) 10px 12px),
-    linear-gradient(180deg, var(--ink) 0 3px, transparent 3px 5px, var(--ink) 5px 8px),
-    linear-gradient(180deg, var(--ink) 0 3px, transparent 3px 5px, var(--ink) 5px 8px),
-    linear-gradient(180deg, var(--ink) 0 3px, transparent 3px 5px, var(--ink) 5px 8px),
-    linear-gradient(180deg, var(--ink) 0 3px, transparent 3px 5px, var(--ink) 5px 8px);
-  background-size: 12px 1px, 12px 1px, 12px 1px, 12px 1px, 1px 8px, 1px 8px, 1px 8px, 1px 8px;
-  background-position: left top, right top, left bottom, right bottom, left top, right top, left bottom, right bottom;
-  background-repeat: no-repeat;
-}
-
-.rule-b {
-  border-bottom: 1px dotted var(--rule);
-}
-
-.rule-t {
-  border-top: 1px dotted var(--rule);
-}
-
-.rule-r {
-  border-right: 1px dotted var(--rule);
-}
-
-.dashed-box {
-  border: 1px dashed color-mix(in srgb, var(--ink) 55%, transparent);
-  border-radius: 6px;
-  background: #121720;
-}
-
-.pixel {
-  image-rendering: pixelated;
-}
-
-.art-top {
-  height: 104px;
-  background: url('./assets/art/selene-top.png') center top / 140px auto no-repeat;
-  image-rendering: pixelated;
-  opacity: 0.9;
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 70%, transparent);
-  mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 70%, transparent);
-  pointer-events: none;
-}
-
-.art-bottom {
-  position: absolute;
-  inset: auto 0 0 0;
-  height: 110px;
-  background: url('./assets/art/selene-bottom.png') center bottom / 150px auto no-repeat;
-  image-rendering: pixelated;
-  opacity: 0.55;
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 50%);
-  mask-image: linear-gradient(to bottom, transparent, #000 50%);
-  pointer-events: none;
-}
-
-.art-hero {
-  background: url('./assets/art/selene-hero.png') center bottom / contain no-repeat;
-  image-rendering: pixelated;
-  pointer-events: none;
+.field:focus,
+.field:focus-within {
+  border-color: #dfe6f2;
+  box-shadow: none;
+  outline: none;
 }
 
 ::selection {
-  background: #2c3443;
-  color: #ffffff;
+  background: color-mix(in srgb, #ffd24a 38%, transparent);
+  color: inherit;
 }
 
 ::-webkit-scrollbar {
@@ -212,13 +134,15 @@ kbd {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #2c3443;
+  background: color-mix(in srgb, var(--ui-base) 18%, transparent);
   border-radius: 6px;
-  border: 2px solid var(--color-background);
+  border: 2px solid transparent;
+  background-clip: content-box;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #3a4458;
+  background: color-mix(in srgb, var(--ui-base) 30%, transparent);
+  background-clip: content-box;
 }
 
 ::-webkit-scrollbar-track {
@@ -236,22 +160,86 @@ details > summary::-webkit-details-marker {
 
 input[type='checkbox'] {
   appearance: none;
+  position: relative;
   flex-shrink: 0;
-  width: 14px;
-  height: 14px;
-  border: 1px solid color-mix(in srgb, #9fb0cf 60%, transparent);
-  border-radius: 3px;
-  background: #121720;
+  width: 2rem;
+  height: 1.125rem;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in srgb, var(--ui-base) 18%, transparent);
+  background: var(--ui-bg-quaternary);
   cursor: pointer;
+  transition: background-color 120ms, border-color 120ms;
 }
 
-input[type='checkbox']:hover {
-  border-color: #c8d0e0;
+input[type='checkbox']::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--ui-base) 85%, transparent);
+  transition: transform 120ms, background-color 120ms;
 }
 
 input[type='checkbox']:checked {
-  border-color: #c8d0e0;
-  background-color: #c8d0e0;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M3 7.2l2.7 2.6L11 4.4' fill='none' stroke='%230a0e16' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  background-size: 100% 100%;
+  border-color: transparent;
+  background: #dfe6f2;
+}
+
+input[type='checkbox']:checked::after {
+  background: #0a0e16;
+  transform: translateX(0.875rem);
+}
+
+input[type='checkbox']:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+select.field {
+  appearance: none;
+  padding-right: 1.75rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23878d99' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.5rem center;
+}
+
+input.field,
+select.field,
+textarea.field {
+  text-overflow: ellipsis;
+}
+
+.tile {
+  border: 1px solid var(--ui-stroke-tertiary);
+  border-radius: 4px;
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--tile-tint, #9fb0cf) 22%, transparent), transparent 70%),
+    var(--ui-bg-editor);
+  transition: border-color 150ms;
+}
+
+button.tile:hover,
+.tile-hover:hover {
+  border-color: var(--ui-stroke-secondary);
+}
+
+.tile-ok {
+  --tile-tint: #55a583;
+}
+
+.tile-warm {
+  --tile-tint: #cf806d;
+}
+
+.tile-cool {
+  --tile-tint: #5b86d6;
+}
+
+.tile-hero {
+  background:
+    linear-gradient(120deg, color-mix(in srgb, var(--tile-tint) 30%, transparent), transparent 75%),
+    var(--ui-bg-editor);
 }

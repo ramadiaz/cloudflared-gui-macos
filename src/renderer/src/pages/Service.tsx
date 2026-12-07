@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
-import { Play, RefreshCw, Save, Square } from 'lucide-react'
+import { IconPlayerPlay as Play, IconRefresh as RefreshCw, IconDeviceFloppy as Save, IconSquare as Square } from '@tabler/icons-react'
 import { api } from '../lib/api'
 import { useApp, useExec } from '../lib/app'
-import { Badge, Button, Card, CommandPreview, ConfirmButton, Field, inputClass, LogView, Notice, PageHeader, ResultView, inputBase } from '../components/ui'
+import { Badge, Button, Card, CommandPreview, ConfirmButton, Field, inputClass, LogView, Notice, PageHeader, ResultView, inputBase, ListRow } from '../components/ui'
 
 export const ServicePage = () => {
   const { service, reloadService, info, notify, tunnels, exec } = useApp()
@@ -45,7 +45,7 @@ export const ServicePage = () => {
   const control = async (action: 'start' | 'stop' | 'restart') => {
     setBusyAction(action)
     const result = await api.serviceControl(action)
-    notify(result.code === 0 ? `Service ${action} berhasil` : result.stderr || result.stdout, result.code === 0 ? 'ok' : 'error')
+    notify(result.code === 0 ? `Service ${action} succeeded` : result.stderr || result.stdout, result.code === 0 ? 'ok' : 'error')
     await new Promise((done) => setTimeout(done, 800))
     await reloadService()
     await loadLogs()
@@ -58,7 +58,6 @@ export const ServicePage = () => {
   return (
     <div>
       <PageHeader
-        title="Service (launchd)"
         subtitle={info?.plistPath}
         actions={
           <Button onClick={() => { reloadService(); loadLogs() }}>
@@ -66,51 +65,37 @@ export const ServicePage = () => {
           </Button>
         }
       />
-      <div className="grid grid-cols-2 gap-4">
+      <div>
         <Card title="Status">
-          <div className="space-y-2">
-            <div className="flex justify-between">
-              <span className="text-muted-foreground">Terpasang</span>
-              <Badge tone={service?.installed ? 'ok' : 'neutral'}>{service?.installed ? 'ya' : 'belum'}</Badge>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-muted-foreground">Dimuat di launchd</span>
-              <Badge tone={service?.loaded ? 'ok' : 'neutral'}>{service?.loaded ? 'ya' : 'tidak'}</Badge>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-muted-foreground">State</span>
-              <span className="text-foreground">{service?.state ?? '-'}</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-muted-foreground">PID</span>
-              <span className="text-foreground">{service?.pid ?? '-'}</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-muted-foreground">Runs / last exit</span>
-              <span className="text-foreground">
-                {service?.runs ?? '-'} / {service?.lastExit ?? '-'}
-              </span>
-            </div>
-            <div className="flex gap-2 pt-2">
-              <Button small variant="primary" busy={busyAction === 'start'} disabled={!service?.installed} onClick={() => control('start')}>
-                <Play size={12} /> Start
-              </Button>
-              <Button small busy={busyAction === 'restart'} disabled={!service?.installed} onClick={() => control('restart')}>
-                <RefreshCw size={12} /> Restart
-              </Button>
-              <Button small variant="danger" busy={busyAction === 'stop'} disabled={!service?.loaded} onClick={() => control('stop')}>
-                <Square size={12} /> Stop
-              </Button>
-            </div>
-            <p className="text-[11px] text-dim">Stop memakai launchctl bootout, jadi tidak otomatis jalan lagi sampai Start atau login berikutnya (RunAtLoad).</p>
-          </div>
+          <ListRow title="Installed" action={<Badge tone={service?.installed ? 'ok' : 'neutral'}>{service?.installed ? 'yes' : 'no'}</Badge>} />
+          <ListRow title="Loaded in launchd" action={<Badge tone={service?.loaded ? 'ok' : 'neutral'}>{service?.loaded ? 'yes' : 'no'}</Badge>} />
+          <ListRow title="State" action={<span className="text-[0.8125rem]">{service?.state ?? '-'}</span>} />
+          <ListRow title="PID" action={<span className="text-[0.8125rem]">{service?.pid ?? '-'}</span>} />
+          <ListRow title="Runs / last exit" action={<span className="text-[0.8125rem]">{service?.runs ?? '-'} / {service?.lastExit ?? '-'}</span>} />
+          <ListRow
+            title="Control"
+            description="Stop uses launchctl bootout, so the service will not start again until Start or the next login (RunAtLoad)."
+            action={
+              <>
+                <Button small variant="primary" busy={busyAction === 'start'} disabled={!service?.installed} onClick={() => control('start')}>
+                  <Play size={12} /> Start
+                </Button>
+                <Button small busy={busyAction === 'restart'} disabled={!service?.installed} onClick={() => control('restart')}>
+                  <RefreshCw size={12} /> Restart
+                </Button>
+                <Button small variant="danger" busy={busyAction === 'stop'} disabled={!service?.loaded} onClick={() => control('stop')}>
+                  <Square size={12} /> Stop
+                </Button>
+              </>
+            }
+          />
         </Card>
-        <Card title="Pasang / hapus">
+        <Card title="Install / remove">
           <div className="space-y-3">
-            <Field label="Token tunnel (opsional)" hint="Kosongkan untuk memakai config.yml. Dengan token, file token ditulis ke direktori service.">
+            <Field label="Tunnel token (optional)" hint="Leave empty to use config.yml. With a token, the token file is written to the service directory.">
               <input className={inputClass} type="password" value={token} onChange={(event) => setToken(event.target.value)} />
             </Field>
-            <Field label="Isi token dari tunnel">
+            <Field label="Fill token from tunnel">
               <select
                 className={inputClass}
                 value=""
@@ -121,7 +106,7 @@ export const ServicePage = () => {
                   else notify(result.stderr, 'error')
                 }}
               >
-                <option value="">Pilih tunnel...</option>
+                <option value="">Select a tunnel...</option>
                 {tunnels.map((tunnel) => (
                   <option key={tunnel.id} value={tunnel.id}>
                     {tunnel.name}
@@ -136,7 +121,7 @@ export const ServicePage = () => {
                 busy={installer.busy}
                 onClick={async () => {
                   const result = await installer.execute(['service', 'install', ...(token ? [token] : [])])
-                  notify(result.code === 0 ? 'Service terpasang' : 'Gagal memasang service', result.code === 0 ? 'ok' : 'error')
+                  notify(result.code === 0 ? 'Service installed' : 'Failed to install service', result.code === 0 ? 'ok' : 'error')
                   reloadService()
                   loadPlist()
                 }}
@@ -146,11 +131,11 @@ export const ServicePage = () => {
               <ConfirmButton
                 label="Uninstall"
                 title="Uninstall service"
-                message="Service launch agent akan dihentikan dan dihapus. Tunnel yang berjalan lewat service akan mati."
+                message="The launch agent will be stopped and removed. Tunnels running through the service will go down."
                 confirmLabel="Uninstall"
                 onConfirm={async () => {
                   const result = await installer.execute(['service', 'uninstall'])
-                  notify(result.code === 0 ? 'Service dihapus' : 'Gagal uninstall', result.code === 0 ? 'ok' : 'error')
+                  notify(result.code === 0 ? 'Service removed' : 'Uninstall failed', result.code === 0 ? 'ok' : 'error')
                   reloadService()
                   loadPlist()
                 }}
@@ -161,7 +146,7 @@ export const ServicePage = () => {
         </Card>
         <Card
           title="Launch agent plist"
-          className="col-span-2"
+          
           actions={
             <Button
               small
@@ -171,20 +156,20 @@ export const ServicePage = () => {
                 const result = await api.writePlist(plist)
                 if (result.code !== 0) return notify(result.stderr || result.stdout, 'error')
                 setPlistOriginal(plist)
-                notify('plist disimpan. Restart service agar berlaku.', 'ok')
+                notify('plist saved. Restart the service to apply.', 'ok')
               }}
             >
-              <Save size={12} /> Simpan
+              <Save size={12} /> Save
             </Button>
           }
         >
           {!service?.installed ? (
-            <Notice tone="info">Service belum terpasang.</Notice>
+            <Notice tone="info">Service is not installed.</Notice>
           ) : (
             <div className="space-y-3">
               {tunnelArg && (
                 <div className="flex items-center gap-2">
-                  <span className="text-muted-foreground">Tunnel yang dijalankan:</span>
+                  <span className="text-muted-foreground">Tunnel being run:</span>
                   <select
                     className={`${inputBase} w-64`}
                     value={tunnelArg}
@@ -198,19 +183,19 @@ export const ServicePage = () => {
               )}
               <textarea
                 spellCheck={false}
-                className="selectable h-72 w-full resize-none rounded-md border border-border bg-surface p-3 font-mono text-xs text-foreground outline-none focus:border-ring"
+                className="selectable h-72 w-full resize-none field rounded-lg p-3 font-mono text-xs text-foreground"
                 value={plist}
                 onChange={(event) => setPlist(event.target.value)}
               />
-              <p className="text-[11px] text-dim">Disimpan setelah lolos plutil -lint. Backup: .plist.bak. Restart service untuk menerapkan.</p>
+              <p className="text-[11px] text-dim">Saved after passing plutil -lint. Backup: .plist.bak. Restart the service to apply.</p>
             </div>
           )}
         </Card>
-        <Card title="stdout log" className="col-span-1">
-          <LogView text={logs.out || '(kosong)'} height="h-64" />
+        <Card title="stdout log" >
+          <LogView text={logs.out || '(empty)'} height="h-64" />
         </Card>
-        <Card title="stderr log" className="col-span-1">
-          <LogView text={logs.err || '(kosong)'} height="h-64" />
+        <Card title="stderr log" >
+          <LogView text={logs.err || '(empty)'} height="h-64" />
         </Card>
       </div>
     </div>

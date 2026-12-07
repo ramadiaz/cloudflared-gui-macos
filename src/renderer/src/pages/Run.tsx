@@ -1,16 +1,16 @@
 import { useMemo, useState } from 'react'
-import { Play } from 'lucide-react'
+import { IconPlayerPlay as Play } from '@tabler/icons-react'
 import { useApp } from '../lib/app'
 import { buildFlags, emptyValues, missingRequired, originFlags, runFlags, text, list, tunnelFlags, type FieldValues } from '../lib/fields'
-import { Button, Card, CommandPreview, Field, FlagForm, NeedLogin, Notice, PageHeader, Tabs, TunnelSelect, inputClass } from '../components/ui'
+import { Button, Card, CommandPreview, FlagForm, ListRow, NeedLogin, Notice, PageHeader, Tabs, TunnelSelect, inputClass } from '../components/ui'
 
 type Mode = 'named' | 'token' | 'quick'
 
 const quickSpecs = [
-  text('name', 'Nama stabil (-n)', 'Quick / hostname', { hint: 'Buat, route, dan jalankan sekaligus' }),
+  text('name', 'Stable name (-n)', 'Quick / hostname', { hint: 'Create, route and run in one go' }),
   text('hostname', 'Hostname', 'Quick / hostname'),
   text('lb-pool', 'LB pool', 'Quick / hostname'),
-  list('allowed-mail', 'Email diizinkan (Quick Tunnel terproteksi)', 'Quick / hostname', { eq: true, hint: 'Satu per baris' }),
+  list('allowed-mail', 'Allowed emails (protected Quick Tunnel)', 'Quick / hostname', { eq: true, hint: 'One per line' }),
   ...originFlags
 ]
 
@@ -51,68 +51,49 @@ export const RunPage = () => {
 
   return (
     <div>
-      <PageHeader title="Jalankan tunnel" subtitle="cloudflared tunnel run / quick tunnel, berjalan sebagai proses yang dikelola GUI" />
+      <PageHeader  />
       <NeedLogin />
       <Tabs
         tabs={[
-          { id: 'named', label: 'Tunnel terdaftar' },
-          { id: 'token', label: 'Dengan token' },
+          { id: 'named', label: 'Registered tunnel' },
+          { id: 'token', label: 'With token' },
           { id: 'quick', label: 'Quick / one-off' }
         ]}
         value={mode}
         onChange={setMode}
       />
-      <div className="grid grid-cols-[1fr_360px] gap-4">
-        <div className="space-y-3">
-          {mode === 'named' && (
-            <Card title="Tunnel">
-              <Field label="Pilih tunnel" hint="Kosongkan lalu isi 'tunnel:' di config.yml bila ingin pakai config default">
-                <TunnelSelect value={tunnel} onChange={setTunnel} />
-              </Field>
-            </Card>
-          )}
-          {mode === 'token' && <Notice tone="info">Isi token di grup Kredensial. Mode ini tidak membutuhkan cert.pem atau credentials file.</Notice>}
-          {mode === 'quick' && (
-            <Notice tone="info">
-              Tanpa subcommand: <code>cloudflared tunnel --url http://localhost:8080</code> membuat URL trycloudflare.com sementara. Tidak butuh login.
-            </Notice>
-          )}
-          <FlagForm
-            specs={specs}
-            values={current}
-            onChange={(next) => setValues({ ...values, [mode]: next })}
-            openGroups={mode === 'quick' ? 2 : 0}
-          />
+      {mode === 'token' && <Notice tone="info">Fill in the token under Credentials. This mode needs neither cert.pem nor a credentials file.</Notice>}
+      {mode === 'quick' && (
+        <Notice tone="info">
+          Without a subcommand: <code>cloudflared tunnel --url http://localhost:8080</code> creates a temporary trycloudflare.com URL. No login needed.
+        </Notice>
+      )}
+      {mode === 'named' && (
+        <ListRow
+          title="Tunnel"
+          description="Leave empty and set 'tunnel:' in config.yml to use the default config."
+          action={<TunnelSelect value={tunnel} onChange={setTunnel} />}
+        />
+      )}
+      <FlagForm specs={specs} values={current} onChange={(next) => setValues({ ...values, [mode]: next })} openGroups={mode === 'quick' ? 2 : 0} />
+      <Card title="Execution" className="mt-6">
+        <ListRow title="Process label" action={<input className={inputClass} value={label} placeholder={mode === 'quick' ? 'quick tunnel' : tunnel ? `run ${tunnel}` : 'run'} onChange={(event) => setLabel(event.target.value)} />} />
+        <div className="space-y-3 py-2">
+          <CommandPreview args={args.map((arg, index) => (args[index - 1] === '--token' ? '***' : arg))} />
+          {(needsTunnel || needsToken) && <p className="text-xs text-warn">{needsTunnel ? 'Select a tunnel before running.' : 'Fill in a token or token file under Credentials.'}</p>}
+          {missing.length > 0 && <p className="text-xs text-warn">Required: {missing.map((spec) => spec.label).join(', ')}</p>}
+          <div className="flex items-center justify-between gap-4">
+            <p className="text-xs text-muted-foreground">The process stops when the GUI closes. To keep it running in the background, install it as a Service.</p>
+            <Button
+              variant="primary"
+              disabled={!info?.version || needsTunnel || needsToken || missing.length > 0}
+              onClick={() => startProc({ args, label: label || (mode === 'quick' ? 'quick tunnel' : `run ${tunnel || 'token'}`) })}
+            >
+              <Play size={13} /> Run
+            </Button>
+          </div>
         </div>
-        <div className="sticky top-0 space-y-3 self-start">
-          <Card title="Eksekusi">
-            <div className="space-y-3">
-              <Field label="Label proses">
-                <input
-                  className={inputClass}
-                  value={label}
-                  placeholder={mode === 'quick' ? 'quick tunnel' : tunnel ? `run ${tunnel}` : 'run'}
-                  onChange={(event) => setLabel(event.target.value)}
-                />
-              </Field>
-              <CommandPreview args={args.map((arg, index) => (args[index - 1] === '--token' ? '***' : arg))} />
-              {(needsTunnel || needsToken) && <Notice tone="info">{needsTunnel ? 'Pilih tunnel dulu sebelum menjalankan.' : 'Isi token atau token file di grup Kredensial.'}</Notice>}
-              {missing.length > 0 && <Notice>Wajib diisi: {missing.map((spec) => spec.label).join(', ')}</Notice>}
-              <Button
-                variant="primary"
-                className="w-full"
-                disabled={!info?.version || needsTunnel || needsToken || missing.length > 0}
-                onClick={() => startProc({ args, label: label || (mode === 'quick' ? 'quick tunnel' : `run ${tunnel || 'token'}`) })}
-              >
-                <Play size={13} /> Jalankan
-              </Button>
-              <p className="text-[11px] leading-relaxed text-dim">
-                Proses akan dihentikan saat GUI ditutup. Untuk jalan permanen di background, pasang sebagai Service di halaman Service.
-              </p>
-            </div>
-          </Card>
-        </div>
-      </div>
+      </Card>
     </div>
   )
 }

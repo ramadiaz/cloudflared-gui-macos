@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { ArrowDown, ArrowUp, Check, Plus, RotateCcw, Save, ShieldCheck, Trash2 } from 'lucide-react'
+import { IconArrowDown as ArrowDown, IconArrowUp as ArrowUp, IconCheck as Check, IconPlus as Plus, IconRotate2 as RotateCcw, IconDeviceFloppy as Save, IconShieldCheck as ShieldCheck, IconTrash as Trash2 } from '@tabler/icons-react'
 import YAML from 'yaml'
 import { api } from '../lib/api'
 import { useApp, useExec } from '../lib/app'
-import { Badge, Button, Card, Field, inputClass, Notice, PageHeader, ResultView, Tabs } from '../components/ui'
+import { Badge, Button, Card, Field, inputClass, ListRow, Notice, PageHeader, ResultView, Tabs } from '../components/ui'
 
 type Obj = Record<string, unknown>
 
@@ -27,17 +27,17 @@ const originKeys: { key: string; label: string; kind: 'text' | 'bool' | 'select'
 ]
 
 const globalKeys: { key: string; label: string; kind: 'text' | 'bool' | 'select'; options?: string[]; placeholder?: string }[] = [
-  { key: 'tunnel', label: 'Tunnel (ID atau nama)', kind: 'text' },
+  { key: 'tunnel', label: 'Tunnel (ID or name)', kind: 'text' },
   { key: 'credentials-file', label: 'Credentials file', kind: 'text' },
-  { key: 'protocol', label: 'Protokol', kind: 'select', options: ['', 'auto', 'quic', 'http2'] },
+  { key: 'protocol', label: 'Protocol', kind: 'select', options: ['', 'auto', 'quic', 'http2'] },
   { key: 'loglevel', label: 'Log level', kind: 'select', options: ['', 'debug', 'info', 'warn', 'error', 'fatal'] },
   { key: 'logfile', label: 'Log file', kind: 'text' },
   { key: 'metrics', label: 'Metrics address', kind: 'text', placeholder: '127.0.0.1:20241' },
-  { key: 'edge-ip-version', label: 'Versi IP edge', kind: 'select', options: ['', 'auto', '4', '6'] },
+  { key: 'edge-ip-version', label: 'Edge IP version', kind: 'select', options: ['', 'auto', '4', '6'] },
   { key: 'region', label: 'Region', kind: 'select', options: ['', 'us'] },
   { key: 'retries', label: 'Retries', kind: 'text' },
   { key: 'grace-period', label: 'Grace period', kind: 'text' },
-  { key: 'no-autoupdate', label: 'Matikan autoupdate', kind: 'bool' }
+  { key: 'no-autoupdate', label: 'Disable autoupdate', kind: 'bool' }
 ]
 
 const coerce = (value: string) => {
@@ -62,27 +62,32 @@ const KeyEditor = ({
     onChange(copy)
   }
   return (
-    <div className="grid grid-cols-3 gap-x-3 gap-y-2">
+    <div>
       {specs.map((spec) =>
         spec.kind === 'bool' ? (
-          <label key={spec.key} className="flex items-center gap-2 pt-5 text-secondary-foreground">
-            <input type="checkbox" className="accent-midground" checked={value[spec.key] === true} onChange={(event) => set(spec.key, event.target.checked)} />
-            {spec.label}
-          </label>
+          <ListRow
+            key={spec.key}
+            title={spec.label}
+            action={<input type="checkbox" checked={value[spec.key] === true} onChange={(event) => set(spec.key, event.target.checked)} />}
+          />
         ) : (
-          <Field key={spec.key} label={spec.label}>
-            {spec.kind === 'select' ? (
-              <select className={inputClass} value={String(value[spec.key] ?? '')} onChange={(event) => set(spec.key, event.target.value)}>
-                {spec.options?.map((option) => (
-                  <option key={option} value={option}>
-                    {option || '(default)'}
-                  </option>
-                ))}
-              </select>
-            ) : (
-              <input className={inputClass} placeholder={spec.placeholder} value={String(value[spec.key] ?? '')} onChange={(event) => set(spec.key, event.target.value === '' ? '' : coerce(event.target.value))} />
-            )}
-          </Field>
+          <ListRow
+            key={spec.key}
+            title={spec.label}
+            action={
+              spec.kind === 'select' ? (
+                <select className={inputClass} value={String(value[spec.key] ?? '')} onChange={(event) => set(spec.key, event.target.value)}>
+                  {spec.options?.map((option) => (
+                    <option key={option} value={option}>
+                      {option || '(default)'}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <input className={inputClass} placeholder={spec.placeholder} value={String(value[spec.key] ?? '')} onChange={(event) => set(spec.key, event.target.value === '' ? '' : coerce(event.target.value))} />
+              )
+            }
+          />
         )
       )}
     </div>
@@ -93,13 +98,13 @@ const RuleTester = ({ path, dirty }: { path: string; dirty: boolean }) => {
   const { busy, result, execute } = useExec()
   const [url, setUrl] = useState('https://')
   return (
-    <Card title="Tes rule ingress">
+    <Card title="Test ingress rule">
       <div className="space-y-3">
-        {dirty && <Notice>Ada perubahan yang belum disimpan. Pengetesan memakai file di disk.</Notice>}
+        {dirty && <Notice>You have unsaved changes. Tests use the file on disk.</Notice>}
         <div className="flex gap-2">
           <input className={inputClass} value={url} onChange={(event) => setUrl(event.target.value)} placeholder="https://app.example.com/path" />
           <Button busy={busy} onClick={() => execute(['tunnel', '--config', path, 'ingress', 'rule', url])}>
-            Tes
+            Test
           </Button>
         </div>
         <ResultView result={result} />
@@ -174,11 +179,11 @@ export const ConfigPage = () => {
   }
 
   const save = async () => {
-    if (parseError) return notify('YAML tidak valid, perbaiki dulu', 'error')
+    if (parseError) return notify('Invalid YAML, fix it first', 'error')
     await api.writeFile(path, raw)
     setOriginal(raw)
     setExists(true)
-    notify(`Tersimpan di ${path} (backup .bak dibuat)`, 'ok')
+    notify(`Saved to ${path} (.bak backup created)`, 'ok')
     reloadInfo()
   }
 
@@ -187,7 +192,6 @@ export const ConfigPage = () => {
   return (
     <div>
       <PageHeader
-        title="Config & Ingress"
         subtitle={path}
         actions={
           <>
@@ -195,23 +199,23 @@ export const ConfigPage = () => {
               <RotateCcw size={13} /> Reset
             </Button>
             <Button busy={validator.busy} onClick={validate}>
-              <ShieldCheck size={13} /> Validasi
+              <ShieldCheck size={13} /> Validate
             </Button>
             <Button variant="primary" disabled={!dirty || Boolean(parseError)} onClick={save}>
-              <Save size={13} /> Simpan
+              <Save size={13} /> Save
             </Button>
           </>
         }
       />
-      {!exists && <div className="mb-3"><Notice tone="info">File belum ada. Menyimpan akan membuatnya.</Notice></div>}
+      {!exists && <div className="mb-3"><Notice tone="info">File does not exist yet. Saving will create it.</Notice></div>}
       {parseError && <div className="mb-3"><Notice tone="error">YAML error: {parseError}</Notice></div>}
-      {dirty && <div className="mb-3"><Badge tone="warn">belum disimpan</Badge></div>}
-      <p className="mb-3 text-[11px] text-dim">Komentar di YAML hilang saat diedit lewat tab Visual. Backup otomatis disimpan sebagai config.yml.bak.</p>
+      {dirty && <div className="mb-3"><Badge tone="warn">unsaved</Badge></div>}
+      <p className="mb-3 text-[11px] text-dim">YAML comments are lost when editing through the Visual tab. A backup is saved automatically as config.yml.bak.</p>
       <Tabs
         tabs={[
           { id: 'visual', label: 'Visual' },
-          { id: 'yaml', label: 'YAML mentah' },
-          { id: 'files', label: 'Folder cloudflared' }
+          { id: 'yaml', label: 'Raw YAML' },
+          { id: 'files', label: 'cloudflared folder' }
         ]}
         value={tab}
         onChange={setTab}
@@ -224,7 +228,7 @@ export const ConfigPage = () => {
       {tab === 'yaml' && (
         <textarea
           spellCheck={false}
-          className="selectable h-[560px] w-full resize-none rounded-md border border-border bg-surface p-3 font-mono text-xs text-foreground outline-none focus:border-ring"
+          className="selectable field h-[560px] w-full resize-none rounded-lg p-3 font-mono text-xs text-foreground"
           value={raw}
           onChange={(event) => setRaw(event.target.value)}
         />
@@ -233,12 +237,12 @@ export const ConfigPage = () => {
         <Card>
           <div>
             {files.map((file) => (
-              <div key={file.path} className="flex items-center justify-between border-t border-border/60 py-2.5 first:border-t-0">
+              <div key={file.path} className="flex items-center justify-between py-2">
                 <span className="font-mono text-xs text-secondary-foreground">{file.name}</span>
                 <div className="flex items-center gap-2">
                   <span className="text-xs text-dim">{file.size} B</span>
                   <Button small onClick={() => api.reveal(file.path)}>
-                    Tampilkan di Finder
+                    Show in Finder
                   </Button>
                   {/\.ya?ml$/.test(file.name) && (
                     <Button
@@ -259,23 +263,25 @@ export const ConfigPage = () => {
         </Card>
       )}
       {tab === 'visual' && (
-        <div className="space-y-4">
+        <div>
           <Card title="Global">
             <KeyEditor specs={globalKeys} value={doc} onChange={update} />
-            <label className="mt-3 flex items-center gap-2 text-secondary-foreground">
-              <input
-                type="checkbox"
-                className="accent-midground"
-                checked={warpEnabled}
-                onChange={(event) => {
+            <ListRow
+              title="WARP routing"
+              description="Allow WARP traffic to reach the private network (warp-routing)."
+              action={
+                <input
+                  type="checkbox"
+                  checked={warpEnabled}
+                  onChange={(event) => {
                   const next = { ...doc }
                   if (event.target.checked) next['warp-routing'] = { enabled: true }
                   else delete next['warp-routing']
                   update(next)
                 }}
-              />
-              warp-routing (izinkan traffic WARP ke private network)
-            </label>
+                />
+              }
+            />
           </Card>
           <Card
             title={`Ingress rules (${ingress.length})`}
@@ -285,7 +291,7 @@ export const ConfigPage = () => {
               </Button>
             }
           >
-            {!catchAllOk && <div className="mb-3"><Notice>Rule terakhir harus catch-all tanpa hostname/path, mis. <code>http_status:404</code>.</Notice></div>}
+            {!catchAllOk && <div className="mb-3"><Notice>The last rule must be a catch-all without hostname/path, e.g. <code>http_status:404</code>.</Notice></div>}
             <div className="space-y-2">
               {ingress.map((rule, index) => {
                 const move = (to: number) => {
@@ -303,10 +309,10 @@ export const ConfigPage = () => {
                 }
                 const ruleOrigin = (rule.originRequest && typeof rule.originRequest === 'object' ? rule.originRequest : {}) as Obj
                 return (
-                  <div key={index} className="border-t border-border/60 py-3 first:border-t-0">
-                    <div className="grid grid-cols-[1fr_1fr_1.2fr_auto] items-end gap-2 [&_button]:h-[34px]">
+                  <div key={index} className="py-3">
+                    <div className="grid grid-cols-[1fr_1fr_1.2fr_auto] items-end gap-3 [&_button]:h-8 [&_button]:px-2.5">
                       <Field label="Hostname">
-                        <input className={inputClass} value={String(rule.hostname ?? '')} placeholder="app.example.com atau *.example.com" onChange={(event) => patch('hostname', event.target.value)} />
+                        <input className={inputClass} value={String(rule.hostname ?? '')} placeholder="app.example.com or *.example.com" onChange={(event) => patch('hostname', event.target.value)} />
                       </Field>
                       <Field label="Path (regex)">
                         <input className={inputClass} value={String(rule.path ?? '')} onChange={(event) => patch('path', event.target.value)} />
@@ -314,23 +320,23 @@ export const ConfigPage = () => {
                       <Field label="Service">
                         <input className={inputClass} value={String(rule.service ?? '')} placeholder="http://localhost:8080" onChange={(event) => patch('service', event.target.value)} />
                       </Field>
-                      <div className="flex gap-1">
-                        <Button small disabled={index === 0} onClick={() => move(index - 1)}>
+                      <div className="flex items-center gap-1">
+                        <Button small variant="ghost" disabled={index === 0} onClick={() => move(index - 1)}>
                           <ArrowUp size={12} />
                         </Button>
-                        <Button small disabled={index === ingress.length - 1} onClick={() => move(index + 1)}>
+                        <Button small variant="ghost" disabled={index === ingress.length - 1} onClick={() => move(index + 1)}>
                           <ArrowDown size={12} />
                         </Button>
-                        <Button small onClick={() => setExpanded(expanded === index ? null : index)}>
-                          {Object.keys(ruleOrigin).length > 0 && <Check size={12} />} Origin
+                        <Button small variant="ghost" onClick={() => setExpanded(expanded === index ? null : index)}>
+                          {Object.keys(ruleOrigin).length > 0 && <Check size={12} />} Origin settings
                         </Button>
-                        <Button small variant="danger" onClick={() => setIngress(ingress.filter((_, position) => position !== index))}>
+                        <Button small variant="ghost" className="text-destructive" onClick={() => setIngress(ingress.filter((_, position) => position !== index))}>
                           <Trash2 size={12} />
                         </Button>
                       </div>
                     </div>
                     {expanded === index && (
-                      <div className="mt-3 border-t border-border/60 pt-3">
+                      <div className="mt-3">
                         <KeyEditor
                           specs={originKeys}
                           value={ruleOrigin}
@@ -350,7 +356,7 @@ export const ConfigPage = () => {
               })}
             </div>
           </Card>
-          <Card title="originRequest default (semua rule)">
+          <Card title="Default origin settings (all rules)">
             <KeyEditor
               specs={originKeys}
               value={originRequest}

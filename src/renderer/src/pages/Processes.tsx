@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Play, Square, Trash2 } from 'lucide-react'
+import { IconPlayerPlay as Play, IconSquare as Square, IconTrash as Trash2 } from '@tabler/icons-react'
 import { useApp } from '../lib/app'
 import { formatCommand, formatDuration, splitArgs } from '../lib/format'
 import { Badge, Button, Card, CopyButton, EmptyState, inputClass, LogView, PageHeader } from '../components/ui'
@@ -19,11 +19,11 @@ export const ProcessesPage = () => {
 
   return (
     <div>
-      <PageHeader title="Proses" subtitle="Semua proses cloudflared yang dijalankan dari GUI ini" />
+      <PageHeader  />
       <div className="mb-4 flex gap-2">
         <input
           className={`${inputClass} font-mono`}
-          placeholder="Perintah bebas, mis: tunnel --url http://localhost:3000   (tanpa awalan 'cloudflared')"
+          placeholder="Free-form command, e.g. tunnel --url http://localhost:3000 (without the 'cloudflared' prefix)"
           value={custom}
           onChange={(event) => setCustom(event.target.value)}
           onKeyDown={(event) => {
@@ -37,11 +37,11 @@ export const ProcessesPage = () => {
           disabled={!custom.trim()}
           onClick={() => startProc({ args: splitArgs(custom), label: custom.trim().slice(0, 40) }, false).then(() => setCustom(''))}
         >
-          <Play size={13} /> Jalankan
+          <Play size={13} /> Run
         </Button>
       </div>
       {procs.length === 0 ? (
-        <EmptyState>Belum ada proses. Jalankan tunnel dari halaman Tunnels atau Jalankan.</EmptyState>
+        <EmptyState>No processes yet. Run a tunnel from the Tunnels or Run page.</EmptyState>
       ) : (
         <div className="grid grid-cols-[300px_1fr] gap-4">
           <div className="space-y-2">
@@ -58,7 +58,7 @@ export const ProcessesPage = () => {
                   <Badge tone={info.running ? 'ok' : info.code === 0 ? 'neutral' : 'error'}>{info.running ? 'jalan' : `exit ${info.code}`}</Badge>
                 </div>
                 <div className="mt-1 truncate font-mono text-[11px] text-muted-foreground">{formatCommand(info.args, info.command)}</div>
-                <div className="mt-1 text-[11px] text-dim">{info.running ? `berjalan ${formatDuration(info.startedAt)}` : 'selesai'}</div>
+                <div className="mt-1 text-[11px] text-dim">{info.running ? `running ${formatDuration(info.startedAt)}` : 'finished'}</div>
               </button>
             ))}
           </div>
@@ -75,7 +75,7 @@ export const ProcessesPage = () => {
                   ) : (
                     <>
                       <Button small variant="primary" onClick={() => startProc({ args: current.info.args, label: current.info.label, command: current.info.command as 'cloudflared' | 'brew' })}>
-                        <Play size={12} /> Jalankan lagi
+                        <Play size={12} /> Run again
                       </Button>
                       <Button small onClick={() => removeProc(current.info.id)}>
                         <Trash2 size={12} />
@@ -87,12 +87,12 @@ export const ProcessesPage = () => {
             >
               <div className="mb-3 flex items-center gap-3">
                 <input className={inputClass} placeholder="Filter output..." value={filter} onChange={(event) => setFilter(event.target.value)} />
-                <label className="flex items-center gap-2 whitespace-nowrap text-muted-foreground">
-                  <input type="checkbox" className="accent-midground" checked={follow} onChange={(event) => setFollow(event.target.checked)} />
-                  Ikuti
+                <label className="flex cursor-pointer flex-row-reverse items-center justify-between gap-4 py-2 text-[0.8125rem] text-foreground">
+                  <input type="checkbox"  checked={follow} onChange={(event) => setFollow(event.target.checked)} />
+                  Follow
                 </label>
               </div>
-              <LogView text={current.output || '(belum ada output)'} filter={filter} follow={follow} height="h-[520px]" />
+              <LogView text={current.output || '(no output yet)'} filter={filter} follow={follow} height="h-[520px]" />
             </Card>
           )}
         </div>
