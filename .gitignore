@@ -1,0 +1,12 @@
+node_modules
+out
+dist
+.DS_Store
+.env
+.env.*
+*.pem
+*.p12
+*.key
+*.bak
+*.plist
+.cloudflared/
