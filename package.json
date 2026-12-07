@@ -1,14 +1,15 @@
 {
   "name": "cloudflared-gui",
   "version": "1.0.0",
-  "description": "GUI manager untuk cloudflared CLI",
+  "description": "Native-feeling macOS GUI for the cloudflared CLI",
   "main": "./out/main/index.js",
   "scripts": {
     "dev": "electron-vite dev",
     "build": "electron-vite build",
     "start": "electron-vite preview",
     "typecheck": "tsc --noEmit",
-    "dist": "electron-vite build && electron-builder --mac dir"
+    "dist": "electron-vite build && electron-builder --mac dir",
+    "dist:dmg": "electron-vite build && electron-builder --mac dmg --arm64"
   },
   "type": "commonjs",
   "dependencies": {
@@ -46,7 +47,11 @@
       "target": "dir",
       "category": "public.app-category.developer-tools",
       "icon": "build/icon.png",
-      "identity": null
+      "identity": "-",
+      "artifactName": "Cloudflared-GUI-${version}-${arch}.${ext}"
+    },
+    "dmg": {
+      "title": "Cloudflared GUI ${version}"
     }
   }
 }
