@@ -1,8 +1,36 @@
-# Cloudflared GUI
+<p align="center">
+  <img src="build/icon.png" alt="Cloudflared GUI icon" width="160" />
+</p>
 
-A macOS desktop app that wraps the whole `cloudflared` CLI in a clean, flat interface. Create and run tunnels, edit `config.yml`, manage routes, control the launchd service and read logs, without remembering a single flag.
+<h1 align="center">Cloudflared GUI</h1>
 
-Built with Electron, React and Tailwind CSS v4. The look follows the Hermes desktop app: flat settings rows, Tabler icons, system fonts and a dithered Selene art theme.
+<p align="center">
+  A macOS desktop app that wraps the whole <code>cloudflared</code> CLI in a clean, flat interface.
+</p>
+
+<p align="center">
+  <a href="https://github.com/ramadiaz/cloudflared-gui-macos/releases/latest"><img src="https://img.shields.io/github/v/release/ramadiaz/cloudflared-gui-macos?style=flat-square&color=5b86d6&logo=github" alt="Release" /></a>
+  <a href="https://github.com/ramadiaz/cloudflared-gui-macos/releases"><img src="https://img.shields.io/github/downloads/ramadiaz/cloudflared-gui-macos/total?style=flat-square&color=55a583&logo=github" alt="Downloads" /></a>
+  <a href="https://www.apple.com/macos/"><img src="https://img.shields.io/badge/macOS-Apple_Silicon-000000?style=flat-square&logo=apple&logoColor=white" alt="macOS" /></a>
+  <a href="https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/"><img src="https://img.shields.io/badge/cloudflared-2026.10-F38020?style=flat-square&logo=cloudflare&logoColor=white" alt="cloudflared" /></a>
+  <a href="https://nodejs.org/"><img src="https://img.shields.io/badge/Node.js-24-5FA04E?style=flat-square&logo=nodedotjs&logoColor=white" alt="Node.js" /></a>
+</p>
+
+<p align="center">
+  <a href="https://www.electronjs.org/"><img src="https://img.shields.io/badge/Electron-45.6-47848F?style=flat-square&logo=electron&logoColor=white" alt="Electron" /></a>
+  <a href="https://react.dev/"><img src="https://img.shields.io/badge/React-19.3-149ECA?style=flat-square&logo=react&logoColor=white" alt="React" /></a>
+  <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-7.0-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" /></a>
+  <a href="https://vite.dev/"><img src="https://img.shields.io/badge/Vite-8.4-646CFF?style=flat-square&logo=vite&logoColor=white" alt="Vite" /></a>
+  <a href="https://electron-vite.org/"><img src="https://img.shields.io/badge/electron--vite-6.0-646CFF?style=flat-square" alt="electron-vite" /></a>
+  <a href="https://tailwindcss.com/"><img src="https://img.shields.io/badge/Tailwind_CSS-4.3-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white" alt="Tailwind CSS" /></a>
+  <a href="https://tabler.io/icons"><img src="https://img.shields.io/badge/Tabler_Icons-3.49-206BC4?style=flat-square&logo=tabler&logoColor=white" alt="Tabler Icons" /></a>
+  <a href="https://eemeli.org/yaml/"><img src="https://img.shields.io/badge/yaml-2.9-CB171E?style=flat-square&logo=yaml&logoColor=white" alt="yaml" /></a>
+  <a href="https://www.electron.build/"><img src="https://img.shields.io/badge/electron--builder-26.18-4B5563?style=flat-square" alt="electron-builder" /></a>
+</p>
+
+Create and run tunnels, edit `config.yml`, manage routes, control the launchd service and read logs, without remembering a single flag.
+
+Built with Electron, React, TypeScript and Tailwind CSS v4. The look follows the Hermes desktop app: flat settings rows, Tabler icons, system fonts and a dithered Selene art theme.
 
 ## Features
 
@@ -24,6 +52,7 @@ A bottom status bar shows service state, connected tunnels, edge connections, ru
 ## Requirements
 
 - macOS on Apple Silicon (arm64)
+- Node.js 24 or newer, only to run from source
 - [`cloudflared`](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/) installed, for example `brew install cloudflared`
 
 The app finds the binary automatically. You can set a custom path on the System page.
@@ -39,6 +68,23 @@ xattr -cr "/Applications/Cloudflared GUI.app"
 ```
 
 Then open the app normally. Alternatively, right-click the app, choose **Open**, then **Open** again.
+
+## Tech stack
+
+| Layer | Library | Version |
+| --- | --- | --- |
+| Shell | [Electron](https://www.electronjs.org/) | 45.6 |
+| UI | [React](https://react.dev/) | 19.3 |
+| Language | [TypeScript](https://www.typescriptlang.org/) | 7.0 |
+| Bundler | [Vite](https://vite.dev/) with [electron-vite](https://electron-vite.org/) | 8.4 and 6.0 |
+| Styling | [Tailwind CSS](https://tailwindcss.com/) via `@tailwindcss/vite` | 4.3 |
+| Icons | [Tabler Icons](https://tabler.io/icons) (`@tabler/icons-react`) | 3.49 |
+| Config parsing | [yaml](https://eemeli.org/yaml/) | 2.9 |
+| Packaging | [electron-builder](https://www.electron.build/) | 26.18 |
+| Runtime tool | [cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/) | 2026.10 or newer |
+| Dev runtime | [Node.js](https://nodejs.org/) | 24 |
+
+Fonts: system UI stack plus JetBrains Mono, with Pantheon Selene for the wordmark.
 
 ## Run from source
 
