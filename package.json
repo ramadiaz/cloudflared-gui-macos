@@ -46,7 +46,7 @@
     "mac": {
       "target": "dir",
       "category": "public.app-category.developer-tools",
-      "icon": "build/icon.png",
+      "icon": "build/icon.icns",
       "identity": "-",
       "artifactName": "Cloudflared-GUI-${version}-${arch}.${ext}"
     },
