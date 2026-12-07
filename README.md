@@ -31,6 +31,25 @@ Create and run tunnels, edit `config.yml`, manage routes, control the launchd se
 
 Built with Electron, React, TypeScript and Tailwind CSS v4. The look follows the Hermes desktop app: flat settings rows, Tabler icons, system fonts and a dithered Selene art theme.
 
+## Screenshots
+
+Identifiers in these images (tunnel names, IDs, hostnames and the home path) are replaced with placeholders. The service shows as stopped because the screenshots were taken with it off.
+
+<table>
+  <tr>
+    <td width="50%"><a href="docs/screenshots/dashboard.png"><img src="docs/screenshots/dashboard.png" alt="Dashboard" /></a><br /><sub><b>Dashboard</b>: service banner, stats, tunnel cards and history</sub></td>
+    <td width="50%"><a href="docs/screenshots/tunnels.png"><img src="docs/screenshots/tunnels.png" alt="Tunnels" /></a><br /><sub><b>Tunnels</b>: run, stop and the more menu per tunnel</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><a href="docs/screenshots/run.png"><img src="docs/screenshots/run.png" alt="Run" /></a><br /><sub><b>Run</b>: any cloudflared flag with a live command preview</sub></td>
+    <td width="50%"><a href="docs/screenshots/config.png"><img src="docs/screenshots/config.png" alt="Config and Ingress" /></a><br /><sub><b>Config &amp; Ingress</b>: visual and raw YAML editor</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><a href="docs/screenshots/routes.png"><img src="docs/screenshots/routes.png" alt="Routes and VNet" /></a><br /><sub><b>Routes &amp; VNet</b>: IP routes and virtual networks</sub></td>
+    <td width="50%"><a href="docs/screenshots/service.png"><img src="docs/screenshots/service.png" alt="Service" /></a><br /><sub><b>Service</b>: launchd install, start and stop</sub></td>
+  </tr>
+</table>
+
 ## Features
 
 | Page | What it does |
